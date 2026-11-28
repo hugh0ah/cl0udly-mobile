@@ -239,12 +239,58 @@ fun parseQuestion(o: JsonObject) = QuestionReq(
     }.orEmpty(),
 )
 
+/**
+ * OpenCode v1 returned `{info, parts}` objects; v2.4.2 returns FLAT messages:
+ * `{id,type,time,text}` for the user and `{id,type:"assistant",content:[{type,text}],tokens,...}`
+ * for the assistant (plus `type:"idle"` markers that are not messages). Both are accepted.
+ */
 fun parseMessages(el: JsonElement): List<MessageWithParts> =
     (el as? JsonArray).orEmpty().mapNotNull { m ->
         val o = m as? JsonObject ?: return@mapNotNull null
-        val info = o.obj("info")?.let { runCatching { OcJson.decodeFromJsonElement(MessageInfo.serializer(), it) }.getOrNull() }
-            ?: return@mapNotNull null
-        MessageWithParts(info, o.arr("parts").orEmpty().mapNotNull { (it as? JsonObject)?.let(::Part) })
-    }
+        if (o["info"] is JsonObject) {
+            val info = runCatching { OcJson.decodeFromJsonElement(MessageInfo.serializer(), o.obj("info")!!) }.getOrNull()
+                ?: return@mapNotNull null
+            MessageWithParts(info, o.arr("parts").orEmpty().mapNotNull { (it as? JsonObject)?.let(::Part) })
+        } else {
+            val type = o.str("type") ?: return@mapNotNull null
+            if (type == "idle" || type == "step") return@mapNotNull null
+            val id = o.str("id") ?: return@mapNotNull null
+            val t = o.obj("time")
+            val info = MessageInfo(
+                id = id,
+                sessionID = o.str("sessionID") ?: "",
+                role = if (type == "user") "user" else if (type == "assistant") "assistant" else type,
+                time = TimeInfo(
+                    created = t?.long("created") ?: 0L,
+                    updated = t?.long("updated") ?: t?.long("completed") ?: 0L,
+                    completed = t?.long("completed"),
+                    archived = t?.long("archived"),
+                ),
+                modelID = o.str("modelID"),
+                providerID = o.str("providerID") ?: o.obj("model")?.str("providerID") ?: "",
+                model = o.obj("model")?.let { runCatching { OcJson.decodeFromJsonElement(ModelRef.serializer(), it) }.getOrNull() },
+                agent = o.str("agent"),
+                cost = (o["cost"] as? JsonPrimitive)?.doubleOrNull,
+                tokens = o.obj("tokens")?.let { runCatching { OcJson.decodeFromJsonElement(Tokens.serializer(), it) }.getOrNull() },
+                finish = o.str("finish"),
+            )
+            val parts = ArrayList<Part>()
+            o.str("text")?.let { text ->
+                parts += Part(JsonObject(mapOf(
+                    "id" to JsonPrimitive("$id:text"), "messageID" to JsonPrimitive(id),
+                    "type" to JsonPrimitive("text"), "text" to JsonPrimitive(text),
+                )))
+            }
+            (o["content"] as? JsonArray).orEmpty().forEachIndexed { i, c ->
+                val co = c as? JsonObject ?: return@forEachIndexed
+                val kind = co.str("type") ?: "text"
+                parts += Part(JsonObject(co.toMap() + mapOf(
+                    "id" to JsonPrimitive(co.str("id") ?: "$id:$kind:$i"),
+                    "messageID" to JsonPrimitive(co.str("messageID") ?: id),
+                )))
+            }
+            MessageWithParts(info, parts)
+        }
+    }.sortedBy { it.info.time.created }
 
 private fun JsonArray?.orEmpty() = this ?: JsonArray(emptyList())

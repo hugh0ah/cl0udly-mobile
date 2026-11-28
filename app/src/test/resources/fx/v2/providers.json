@@ -1,0 +1,1 @@
+{"location":{"directory":"/workspace/project"},"data":[{"id":"opencode","integrationID":"opencode","name":"OpenCode","activation":"auto","package":"@opencode/ai/providers/openai-compatible","settings":{"baseURL":"https://opencode.ai/inference/openai/v1"}}]}

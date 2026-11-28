@@ -61,7 +61,11 @@ class Chat(val id: String, private val api: OpenCodeApi) {
 
     fun dropLocal(id: String) { messages.removeAll { it.id == id } }
 
-    fun truncateFrom(messageId: String) { messages.removeAll { it.id >= messageId } }
+    /** v2 message ids are random, so order by timestamp instead of by id. */
+    fun truncateFrom(messageId: String) {
+        val at = find(messageId)?.info?.time?.created ?: Long.MAX_VALUE
+        messages.removeAll { it.info.time.created >= at }
+    }
 
     suspend fun load() {
         try {
@@ -111,7 +115,7 @@ class Chat(val id: String, private val api: OpenCodeApi) {
         val partId = mid + ":" + field
         when {
             type.endsWith(".started") -> {
-                if (find(mid) == null) insert(ChatMessage(mid, MessageInfo(id = mid, sessionID = this.id, role = "assistant")))
+                if (find(mid) == null) insert(ChatMessage(mid, MessageInfo(id = mid, sessionID = this.id, role = "assistant", time = TimeInfo(created = System.currentTimeMillis()))))
                 val m = find(mid) ?: return
                 m.upsertPart(Part(kotlinx.serialization.json.buildJsonObject {
                     put("id", kotlinx.serialization.json.JsonPrimitive(partId))
@@ -121,7 +125,7 @@ class Chat(val id: String, private val api: OpenCodeApi) {
                 }))
             }
             type.endsWith(".delta") -> {
-                if (find(mid) == null) insert(ChatMessage(mid, MessageInfo(id = mid, sessionID = this.id, role = "assistant")))
+                if (find(mid) == null) insert(ChatMessage(mid, MessageInfo(id = mid, sessionID = this.id, role = "assistant", time = TimeInfo(created = System.currentTimeMillis()))))
                 val delta = p.str("delta") ?: return
                 pending.getOrPut(mid to partId) { StringBuilder() }.append(delta)
                 if (!flushQueued) { flushQueued = true; frameHandler.postDelayed(flusher, 24) }
@@ -178,10 +182,11 @@ class Chat(val id: String, private val api: OpenCodeApi) {
 
     private fun find(mid: String) = messages.firstOrNull { it.id == mid }
 
-    /** Message ids grow over time, so the order is lexicographic. */
+    /** v2 ids are random; messages are ordered chronologically by their creation time. */
     private fun insert(m: ChatMessage): ChatMessage {
+        val at = m.info.time.created
         var i = messages.size
-        while (i > 0 && messages[i - 1].id > m.id) i--
+        while (i > 0 && messages[i - 1].info.time.created > at) i--
         messages.add(i, m)
         return m
     }

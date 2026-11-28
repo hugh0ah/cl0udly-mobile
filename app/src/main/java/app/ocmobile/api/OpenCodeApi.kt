@@ -367,37 +367,52 @@ class OpenCodeApi(private val prefs: Prefs) {
     // ---------- providers and models ----------
 
     suspend fun connectedProviders(): ProvidersResponse = try {
-        val el = call("GET", "/api/provider") ?: JsonArray(emptyList())
-        if (el is JsonArray) {
-            val list = el.mapNotNull { o ->
-                (o as? JsonObject)?.let { ProviderInfo(id = it.str("id") ?: "", name = it.str("name") ?: "") }
-            }
-            ProvidersResponse(list, emptyMap())
-        } else OcJson.decodeFromJsonElement(ProvidersResponse.serializer(), el)
+        val providersEl = call("GET", "/api/provider") ?: JsonArray(emptyList())
+        val modelsEl = call("GET", "/api/model") ?: JsonArray(emptyList())
+        val defaultEl = runCatching { call("GET", "/api/model/default") }.getOrNull()
+        val v2 = parseV2Providers(providersEl, modelsEl, defaultEl)
+        if (v2.providers.isNotEmpty()) v2
+        else if (providersEl is JsonObject && providersEl["providers"] != null)
+            OcJson.decodeFromJsonElement(ProvidersResponse.serializer(), providersEl)
+        else v2
     } catch (_: Exception) { ProvidersResponse() }
 
     suspend fun allProviders(): AllProvidersResponse = try {
-        val el = call("GET", "/api/provider") ?: JsonArray(emptyList())
-        if (el is JsonArray) {
-            val list = el.mapNotNull { o ->
+        val el = call("GET", "/api/integration") ?: JsonArray(emptyList())
+        val parsed = parseV2Integrations(el)
+        if (parsed.all.isNotEmpty()) parsed else {
+            val connected = call("GET", "/api/provider") ?: JsonArray(emptyList())
+            val list = (connected as? JsonArray).orEmpty().mapNotNull { o ->
                 (o as? JsonObject)?.let { AllProvider(id = it.str("id") ?: "", name = it.str("name") ?: "") }
             }
             AllProvidersResponse(list, list.map { it.id })
-        } else OcJson.decodeFromJsonElement(AllProvidersResponse.serializer(), el)
+        }
     } catch (_: Exception) { AllProvidersResponse() }
 
     /** v2 lists OAuth methods on each integration rather than in a global map. */
-    suspend fun providerAuthMethods(): Map<String, List<AuthMethod>> = emptyMap()
+    suspend fun providerAuthMethods(): Map<String, List<AuthMethod>> = try {
+        parseV2AuthMethods(call("GET", "/api/integration") ?: JsonArray(emptyList()))
+    } catch (_: Exception) { emptyMap() }
 
     suspend fun setApiKey(providerId: String, key: String) {
+        // v2 Credential.Key uses type "key" (verified against v2.4.2), not v1's "api".
         call("POST", "/api/credential", body = buildJsonObject {
             put("integrationID", providerId)
-            putJsonObject("value") { put("type", "api"); put("key", key) }
+            putJsonObject("value") { put("type", "key"); put("key", key) }
             put("activate", true)
         })
     }
 
-    suspend fun removeAuth(providerId: String) { call("DELETE", "/api/credential/$providerId") }
+    /** v2 deletes a credential by its own id, so look it up by integration first. */
+    suspend fun removeAuth(providerId: String) {
+        val arr = call("GET", "/api/credential") as? JsonArray ?: return
+        arr.forEach { e ->
+            val o = e as? JsonObject ?: return@forEach
+            if (o.str("integrationID") == providerId) {
+                o.str("id")?.let { call("DELETE", "/api/credential/$it") }
+            }
+        }
+    }
 
     private val oauthAttempts = HashMap<String, String>()
 
@@ -499,4 +514,96 @@ class OpenCodeApi(private val prefs: Prefs) {
         call("GET", "/api/fs/read/" + path.trimStart('/'), dir(directory)) as? JsonObject
 
     private fun JsonArray?.orEmpty() = this ?: JsonArray(emptyList())
+}
+
+/**
+ * Pure mappers for the v2.4.2 provider/model contract, kept at file scope so unit tests can feed
+ * JSON captured verbatim from `/usr/bin/opencode`:
+ * `/api/provider` → `{"data":[{"id","name","activation"…}]}`,
+ * `/api/model` → `{"data":[{"id","providerID","name","capabilities":{"input":["text","image"]},…}]}`.
+ */
+internal fun parseV2Models(el: JsonElement): List<ModelInfo> =
+    (el as? JsonArray ?: (el as? JsonObject)?.get("data") as? JsonArray ?: JsonArray(emptyList())).mapNotNull { e ->
+        val o = e as? JsonObject ?: return@mapNotNull null
+        val id = o.str("id") ?: o.str("modelID") ?: return@mapNotNull null
+        val provider = o.str("providerID") ?: return@mapNotNull null
+        val caps = o.obj("capabilities")
+        val inputs = (caps?.get("input") as? JsonArray ?: JsonArray(emptyList())).mapNotNull { (it as? JsonPrimitive)?.content }
+        val variants = (o["variants"] as? JsonArray ?: JsonArray(emptyList())).mapNotNull { v ->
+            (v as? JsonObject)?.str("id")?.let { it to v }
+        }.toMap()
+        val lim = o.obj("limit")
+        ModelInfo(
+            id = id,
+            name = o.str("name")?.takeIf { it.isNotBlank() } ?: id,
+            providerID = provider,
+            family = o.str("family"),
+            status = o.str("status"),
+            capabilities = Caps(
+                reasoning = inputs.contains("reasoning") || caps?.bool("reasoning") == true,
+                attachment = inputs.contains("image") || inputs.contains("pdf"),
+                toolcall = caps?.bool("tools") == true,
+                input = Modalities(
+                    text = "text" in inputs, image = "image" in inputs, pdf = "pdf" in inputs,
+                    audio = "audio" in inputs, video = "video" in inputs,
+                ),
+            ),
+            limit = Limit(context = lim?.long("context") ?: 0, output = lim?.long("output") ?: 0),
+            cost = (o["cost"] as? JsonArray)?.firstOrNull() as? JsonObject,
+            variants = variants.ifEmpty { null },
+            release_date = o.obj("time")?.long("released")?.takeIf { it > 0 }?.toString(),
+        )
+    }
+
+internal fun parseV2Providers(
+    providersEl: JsonElement,
+    modelsEl: JsonElement,
+    defaultEl: JsonElement? = null,
+): ProvidersResponse {
+    val models = parseV2Models(modelsEl)
+    val byProvider = models.groupBy { it.providerID }
+    val ids = LinkedHashSet<String>()
+    val names = HashMap<String, String>()
+    (providersEl as? JsonArray ?: (providersEl as? JsonObject)?.get("data") as? JsonArray ?: JsonArray(emptyList())).forEach { e ->
+        val o = e as? JsonObject ?: return@forEach
+        val id = o.str("id") ?: o.str("integrationID") ?: return@forEach
+        ids += id
+        names[id] = o.str("name")?.takeIf { it.isNotBlank() } ?: id
+    }
+    // A model can be usable even before its integration shows up in /api/provider.
+    models.forEach { ids.add(it.providerID) }
+    val list = ids.map { id ->
+        ProviderInfo(id = id, name = names[id] ?: id, models = byProvider[id].orEmpty().associateBy { it.id })
+    }
+    val def = defaultEl as? JsonObject
+    val defModel = def?.obj("data") ?: def
+    val defaults = defModel?.str("providerID")?.let { pid ->
+        defModel.str("id")?.let { mid -> mapOf(pid to mid) }
+    } ?: emptyMap()
+    return ProvidersResponse(list, defaults)
+}
+
+internal fun parseV2Integrations(el: JsonElement): AllProvidersResponse {
+    val arr = el as? JsonArray ?: (el as? JsonObject)?.get("data") as? JsonArray ?: JsonArray(emptyList())
+    val list = arr.mapNotNull { e ->
+        (e as? JsonObject)?.let { AllProvider(id = it.str("id") ?: "", name = it.str("name") ?: "") }
+    }.filter { it.id.isNotBlank() }
+    return AllProvidersResponse(list, list.map { it.id })
+}
+
+internal fun parseV2AuthMethods(el: JsonElement): Map<String, List<AuthMethod>> {
+    val arr = el as? JsonArray ?: (el as? JsonObject)?.get("data") as? JsonArray ?: JsonArray(emptyList())
+    return arr.mapNotNull { e ->
+        val o = e as? JsonObject ?: return@mapNotNull null
+        val id = o.str("id") ?: return@mapNotNull null
+        val methods = (o["methods"] as? JsonArray ?: JsonArray(emptyList())).mapNotNull { m ->
+            val mo = m as? JsonObject ?: return@mapNotNull null
+            when (mo.str("type")) {
+                "key", "env" -> AuthMethod("api", mo.str("label") ?: "API key")
+                "oauth" -> AuthMethod("oauth", mo.str("label") ?: "Sign in")
+                else -> null
+            }
+        }
+        id to methods
+    }.toMap()
 }

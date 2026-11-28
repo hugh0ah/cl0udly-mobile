@@ -109,6 +109,9 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
 
     fun forget(id: String) { chats.remove(id) }
 
+    /** v2 fallback: if a delta was missed or SSE dropped, reload the authoritative message list. */
+    private fun syncChat(id: String) { Graph.scope.launch { runCatching { chat(id).load() } } }
+
     suspend fun refreshSessions() {
         try {
             // OpenCode answers per project: without a folder it leaves out the sessions of git repositories
@@ -238,12 +241,14 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             }
             "session.execution.succeeded", "session.execution.interrupted" -> p.str("sessionID")?.let { id ->
                 val was = statuses.value[id]; statuses.update { it - id }; saveBusy(); if (was != null) finished(id)
+                syncChat(id)
             }
             "session.execution.failed" -> p.str("sessionID")?.let { id ->
                 val was = statuses.value[id]; statuses.update { it - id }; saveBusy()
                 val msg = p.obj("error")?.str("message") ?: p.obj("error")?.obj("data")?.str("message")
                 if (msg != null) Graph.scope.launch { toasts.emit(msg) }
                 if (was != null) finished(id)
+                syncChat(id)
             }
             "session.status" -> {
                 val id = p.str("sessionID") ?: return
@@ -252,7 +257,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
                 statuses.update { if (t == "idle") it - id else it + (id to t) }
                 saveBusy()
                 if (t != "idle" && id in interrupted.value) dismissInterrupted(id)
-                if (t == "idle" && was != null) finished(id)
+                if (t == "idle") { if (was != null) finished(id); syncChat(id) }
                 val st = p.obj("status")
                 if (t == "retry" && st != null) {
                     val a = st.obj("action")
@@ -263,7 +268,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
                         fallToPollinations(id, "Copilot's free limit is used up — switched to GPT-OSS 20B (Pollinations)")
                 } else retries.update { it - id }
             }
-            "session.idle" -> p.str("sessionID")?.let { id -> val was = statuses.value[id]; statuses.update { it - id }; saveBusy(); if (was != null) finished(id) }
+            "session.idle" -> p.str("sessionID")?.let { id -> val was = statuses.value[id]; statuses.update { it - id }; saveBusy(); if (was != null) finished(id); syncChat(id) }
             "permission.asked" -> {
                 val r = parsePermission(p)
                 api.notePermissionSession(r.id, r.sessionID)
@@ -389,6 +394,11 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             val anon = if (isIncognito(sessionId)) "This is an anonymous chat. Do not save anything from it to memory, notes or files outside the task." else null
             val memory = if (prefs.memoryOn(sessionId) && !Graph.devices.isRemote) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Memory.systemBlock() } else null
             api.promptAsync(sessionId, dir, parts, prefs.providerId, prefs.modelId, prefs.agent, prefs.variant, listOfNotNull(Persona.instruction(), team, anon, memory).joinToString("\n\n").ifBlank { null })
+            // Fallback if SSE was down while the turn ran: pull the finished reply from the server.
+            Graph.scope.launch {
+                delay(2500)
+                if (!events.connected.value) syncChat(sessionId)
+            }
         } catch (e: Exception) {
             localId?.let { chat(sessionId).dropLocal(it) }
             throw e

@@ -78,15 +78,21 @@ class EventHub(private val api: OpenCodeApi, private val runtime: RuntimeControl
      * v1: `{"directory":…,"payload":{"type":…,"properties":{…}}}`.
      * Both are normalised to one [Event] so the UI code stays version-agnostic.
      */
-    private fun dispatch(json: String) {
-        val o = runCatching { OcJson.parseToJsonElement(json) as? JsonObject }.getOrNull() ?: return
-        val v1 = o.obj("payload")
-        val payload = v1 ?: o
-        val type = payload.str("type") ?: return
-        val props = (v1?.obj("properties") ?: o.obj("data") ?: payload.obj("properties") ?: JsonObject(emptyMap()))
-        val dir = o.str("directory")
-            ?: o.obj("location")?.str("directory")
-            ?: payload.obj("location")?.str("directory")
-        events.tryEmit(Event(dir, type, props))
-    }
+    private fun dispatch(json: String) { parseEvent(json)?.let(events::tryEmit) }
+}
+
+/**
+ * Parses one SSE frame from either API version. Kept at file scope so unit tests can feed
+ * payloads captured verbatim from `/usr/bin/opencode` v2.4.2.
+ */
+internal fun parseEvent(json: String): EventHub.Event? {
+    val o = runCatching { OcJson.parseToJsonElement(json) as? JsonObject }.getOrNull() ?: return null
+    val v1 = o.obj("payload")
+    val payload = v1 ?: o
+    val type = payload.str("type") ?: return null
+    val props = v1?.obj("properties") ?: o.obj("data") ?: payload.obj("properties") ?: JsonObject(emptyMap())
+    val dir = o.str("directory")
+        ?: o.obj("location")?.str("directory")
+        ?: payload.obj("location")?.str("directory")
+    return EventHub.Event(dir, type, props)
 }
