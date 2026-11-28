@@ -93,6 +93,8 @@ fun VoiceMode(sessionId: String?, forceCloud: Boolean = false, onClose: (String?
     var muted by remember { mutableStateOf(false) }
     var speaker by remember { mutableStateOf(true) }
     var caption by remember { mutableStateOf("") }
+    var typed by remember { mutableStateOf("") }
+    var showText by remember { mutableStateOf(false) }
     var level by remember { mutableFloatStateOf(0f) }
     var granted by remember { mutableStateOf(ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) }
     val perm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted = it; if (!it) caption = "Microphone access is needed to talk" }
@@ -230,6 +232,14 @@ fun VoiceMode(sessionId: String?, forceCloud: Boolean = false, onClose: (String?
                 Spacer(Modifier.height(14.dp))
                 Box(Modifier.height(96.dp).padding(horizontal = 32.dp), contentAlignment = Alignment.TopCenter) {
                     Txt(caption.takeLast(240), size = 16.sp, color = c.textDim, lineHeight = 22.sp, maxLines = 4, align = TextAlign.Center)
+                }
+                app.ocmobile.ui.components.Pill("Escribir", { showText = !showText }, Modifier.padding(top = 8.dp), filled = false)
+                if (showText) {
+                    app.ocmobile.ui.components.OcTextField(typed, { typed = it }, placeholder = "Escribir en vez de hablar")
+                    app.ocmobile.ui.components.Pill("Enviar", {
+                        val phrase = typed.trim()
+                        if (phrase.isNotBlank()) { typed = ""; showText = false; ask(phrase) }
+                    }, Modifier.padding(top = 8.dp))
                 }
                 Spacer(Modifier.weight(1f))
                 Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 20.dp), verticalAlignment = Alignment.CenterVertically) {
