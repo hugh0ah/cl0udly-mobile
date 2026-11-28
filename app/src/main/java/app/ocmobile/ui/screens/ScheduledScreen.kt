@@ -63,7 +63,7 @@ fun ScheduledScreen(nav: Nav, onMenu: () -> Unit) {
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     EmptyState(Ic.Clock2, "No scheduled tasks yet", "Run a prompt on a schedule, like a daily summary of your project.")
                 }
-            } else LazyColumn(contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            } else LazyColumn(contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 items(tasks, key = { it.id }) { t ->
                     Row(
                         Modifier.fillMaxWidth().clip(Oc.round(30.dp)).background(androidx.compose.ui.graphics.Color.Black.copy(alpha = .22f)).border(1.dp, c.border.copy(alpha = .6f), Oc.round(30.dp))
@@ -96,7 +96,7 @@ private fun TaskSheet(task: ScheduledTask?, onDismiss: () -> Unit) {
     var minute by remember { mutableStateOf((task?.minute ?: 0).toString().padStart(2, '0')) }
     var repeat by remember { mutableStateOf(task?.repeat ?: "daily") }
     OcSheet(onDismiss, if (task == null) "New task" else "Edit task", skipHalf = false) {
-        Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             OcTextField(title, { title = it }, placeholder = "Name")
             OcTextField(prompt, { prompt = it }, placeholder = "What should OpenCode do?", singleLine = false, minLines = 3)
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -106,7 +106,7 @@ private fun TaskSheet(task: ScheduledTask?, onDismiss: () -> Unit) {
                 OcTextField(minute, { minute = it.filter(Char::isDigit).take(2) }, Modifier.width(70.dp))
             }
             Segmented(listOf("once" to "Once", "daily" to "Daily", "weekly" to "Weekly"), repeat, { repeat = it }, Modifier.fillMaxWidth())
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth()) {
                 if (task != null) SmallButton("Delete", { Scheduler.remove(ctx, task.id); onDismiss() }, danger = true)
                 Spacer(Modifier.weight(1f))
                 SmallButton("Save", {

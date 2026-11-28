@@ -299,14 +299,14 @@ private fun Choose(onMethod: (String) -> Unit, onPaste: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         Txt("One account, one key — it unlocks both plans. You pay OpenCode directly; the key stays on this phone.", size = 16.sp, color = c.textDim, lineHeight = 23.sp)
         Spacer(Modifier.height(22.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Plan(Modifier.weight(1f), "Zen", "Pay as you go", "Hand-picked top models, checked to work well with the agent.", Ic.Sparkle)
             Plan(Modifier.weight(1f), "Go", "\$10 / month", "Generous limits on strong open models for everyday coding.", Ic.Zap)
         }
         Spacer(Modifier.height(26.dp))
         Txt("Sign in with", size = 14.sp, color = c.textDim)
         Spacer(Modifier.height(10.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Method(Ic.GitHub, "GitHub", "Fastest — done inside the app") { onMethod("github") }
             Method(Ic.Mail, "Email", "A code arrives in your inbox") { onMethod("email") }
             Method(Ic.Globe, "Google", "Opens your browser for a moment") { onMethod("google") }

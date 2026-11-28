@@ -378,7 +378,7 @@ private fun ConnectPrompt(nav: Nav) {
             }
         },
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Txt("OpenCode on it will work from this phone: chats, code and files.", size = 15.sp, color = c.textDim, lineHeight = 21.sp)
             Txt(o.url, size = 13.sp, family = Oc.mono, color = c.textDim)
             error?.let { Txt(it, size = 14.sp, color = c.danger) }

@@ -115,7 +115,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             // (each repo is a project of its own), so every project is also asked by its folder
             val repos = runCatching { api.projects() }.getOrNull().orEmpty()
                 .mapNotNull { (it as? JsonObject)?.str("worktree") }.filter { it != "/" }.distinct().take(24)
-            val list = (api.listSessions(limit = 500) + repos.flatMap { d -> runCatching { api.listSessions(directory = d, limit = 500) }.getOrDefault(emptyList()) })
+            val list = (api.listSessions(limit = 200) + repos.flatMap { d -> runCatching { api.listSessions(directory = d, limit = 200) }.getOrDefault(emptyList()) })
                 .distinctBy { it.id }
             all.value = list.associateBy { it.id }
             publish()

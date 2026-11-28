@@ -120,14 +120,14 @@ fun MemoryScreen(nav: Nav) {
                 onSelect = { picked = it },
                 onNew = { app.ocmobile.data.Sounds.play(app.ocmobile.data.Sounds.S.Pop) },
             )
-            Column(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(16.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(16.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 picked?.let { n ->
                     Column(Modifier.fillMaxWidth().clip(Oc.round(20.dp)).background(c.surface).border(1.dp, c.border, Oc.round(20.dp)).clickable { n.file?.takeIf { it.name != "MEMORY.md" }?.let { open = it } }.padding(16.dp)) {
                         Txt(n.label, size = 15.sp, maxLines = 4)
                         n.file?.takeIf { n.kind == 2 }?.let { Txt(it.nameWithoutExtension, size = 12.sp, color = c.textDim) }
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     Txt(if (total == 0) "Nothing saved yet" else "$total facts on ${shelves.size} shelves", Modifier.weight(1f).align(Alignment.CenterVertically), size = 13.sp, color = c.textDim)
                     Pill("More", { more = true }, filled = false)
                 }
@@ -169,7 +169,7 @@ fun MemoryScreen(nav: Nav) {
             )
 
             SectionLabel("What to remember")
-            FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Memory.topics.forEach { (id, title, _) ->
                     val on = id in topics
                     Row(
@@ -195,9 +195,9 @@ fun MemoryScreen(nav: Nav) {
             SectionLabel("Shelves")
             if (shelves.isEmpty()) {
                 app.ocmobile.ui.components.EmptyState(Ic.Sparkle, "Nothing remembered yet", "Say \"remember that…\" in a chat, or add a fact below. I'll ask before keeping anything.")
-            } else Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            } else Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 shelves.chunked(2).forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         row.forEach { f ->
                             val list = facts[f].orEmpty()
                             Column(
@@ -234,16 +234,16 @@ fun MemoryScreen(nav: Nav) {
             }
 
             SectionLabel("Tell it something")
-            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 OcTextField(note, { note = it }, placeholder = "I live in Kraków and work nights", singleLine = false, minLines = 2)
                 Pill("Add to memory", { Memory.addNote(note); note = ""; changed() }, enabled = note.isNotBlank(), modifier = Modifier.fillMaxWidth())
                 Txt("Goes to the inbox; OpenCode files it onto the right shelf in your next chat.", size = 13.sp, color = c.textDim)
             }
 
             SectionLabel("Your rules")
-            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 OcTextField(custom, { custom = it; customSaved = false }, placeholder = "e.g. keep each shelf under 30 lines; never store addresses", singleLine = false, minLines = 3)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     SmallButton(if (customSaved) "Saved" else "Save", { prefs.memoryCustom = custom.trim(); Memory.sync(); customSaved = true }, filled = !customSaved)
                     SmallButton("What OpenCode sees", { showPrompt = true })
                 }
@@ -260,7 +260,7 @@ fun MemoryScreen(nav: Nav) {
     if (showPrompt) OcSheet({ showPrompt = false }, "What OpenCode sees", skipHalf = false) {
         Txt(
             Memory.prompt() + "\n\n" + Memory.snapshot(),
-            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp),
+            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 24.dp),
             size = 13.sp, color = c.textDim, lineHeight = 19.sp, family = Oc.mono,
         )
     }
@@ -283,10 +283,10 @@ private fun ShelfSheet(f: File, onClose: () -> Unit, onChanged: () -> Unit) {
     var add by remember { mutableStateOf("") }
     val list = remember(rev) { Memory.facts(f) }
     OcSheet(onClose, pretty(f), skipHalf = false) {
-        Column(Modifier.imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             if (raw) {
                 OcTextField(text, { text = it }, singleLine = false, minLines = 8, mono = true)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth()) {
                     SmallButton("Cancel", { raw = false })
                     Spacer(Modifier.weight(1f))
                     SmallButton("Save", { f.writeText(text.trimEnd() + "\n"); raw = false; rev++; onChanged() }, filled = true)
@@ -306,7 +306,7 @@ private fun ShelfSheet(f: File, onClose: () -> Unit, onChanged: () -> Unit) {
                 }
                 Spacer(Modifier.height(4.dp))
                 OcTextField(add, { add = it }, placeholder = "Add a fact to ${pretty(f).lowercase()}", singleLine = false)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth()) {
                     if (f.name != "MEMORY.md") SmallButton("Delete shelf", { f.delete(); onChanged(); onClose() }, danger = true)
                     SmallButton("Edit as text", { raw = true })
                     Spacer(Modifier.weight(1f))

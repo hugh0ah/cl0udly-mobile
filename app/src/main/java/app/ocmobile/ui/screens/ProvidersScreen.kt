@@ -84,7 +84,7 @@ fun ProvidersScreen(nav: Nav) {
             }
             item { SectionLabel("Connected") }
             item {
-                if (connected.isEmpty()) Txt("Nothing connected yet", Modifier.padding(horizontal = 20.dp), size = 16.sp, color = c.textDim)
+                if (connected.isEmpty()) Txt("Nothing connected yet", Modifier.padding(horizontal = 24.dp), size = 16.sp, color = c.textDim)
                 else SettingsGroup {
                     connected.forEach { p ->
                         SettingsRow(p.name.ifBlank { p.id }, subtitle = "${p.models.size} models", leading = { app.ocmobile.ui.components.Monogram(p.id, p.name.ifBlank { p.id }) }, trailing = {

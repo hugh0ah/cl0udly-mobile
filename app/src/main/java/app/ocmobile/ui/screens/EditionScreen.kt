@@ -56,10 +56,10 @@ fun EditionScreen(nav: Nav) {
     val c = Oc.c
     Column(Modifier.fillMaxSize().screenBackdrop("EditionScreen1")) {
         TopBar("Interface", left = { IconBtn(Ic.Back, { nav.pop() }) })
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             // two columns: several looks side by side at once
             Looks.all.chunked(2).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     row.forEach { l ->
                         val on = Graph.prefs.edition == l.id
                         Column(

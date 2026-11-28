@@ -185,7 +185,7 @@ private fun TerminalIntro(t: Float) {
     val typed = (seg(t, 0.05f, 0.3f) * cmd.length).toInt()
     val blink = ((t * 2300 / 450).toInt() % 2) == 0
     Box(Modifier.fillMaxSize().background(bg)) {
-        Column(Modifier.align(Alignment.Center).padding(horizontal = 20.dp), horizontalAlignment = Alignment.Start) {
+        Column(Modifier.align(Alignment.Center).padding(horizontal = 24.dp), horizontalAlignment = Alignment.Start) {
             Text(
                 buildAnnotatedString {
                     withStyle(SpanStyle(color = Color(0xFF5C9CF5))) { append("~ ") }

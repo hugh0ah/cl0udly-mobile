@@ -105,16 +105,16 @@ fun CodeScreen(nav: Nav, onMenu: () -> Unit) {
     Box(Modifier.fillMaxSize().screenBackdrop("CodeScreen1")) {
         Column(Modifier.fillMaxSize()) {
             TopBar("Remote devices", left = { app.ocmobile.ui.components.MenuBtn(onMenu) }, right = { IconBtn(Ic.Clock2, { nav.push(Route.Recents) }) })
-            LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 item { Txt("Devices", Modifier.padding(start = 8.dp, top = 8.dp), size = 16.sp, color = c.textDim) }
                 item {
-                    Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         DeviceChip("This phone", connected && activeId.isEmpty(), activeId.isEmpty(), Ic.Phone, { Graph.devices.select("") }, {})
                         devices.forEach { d ->
                             DeviceChip(d.name, connected && activeId == d.id, activeId == d.id, Ic.Laptop, { switchTo(d) }, { deviceMenu = d }, connecting == d.id)
                         }
                         Row(
-                            Modifier.clip(CircleShape).border(1.dp, c.border, CircleShape).tap(onClick = { addDevice = true }).height(52.dp).padding(horizontal = 20.dp),
+                            Modifier.clip(CircleShape).border(1.dp, c.border, CircleShape).tap(onClick = { addDevice = true }).height(52.dp).padding(horizontal = 24.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) { Ico(Ic.Plus, size = 22.dp); Spacer(Modifier.width(10.dp)); Txt("Add device", size = 18.sp) }
                     }
@@ -174,7 +174,7 @@ private fun DeviceChip(name: String, online: Boolean, active: Boolean, icon: and
     Row(
         Modifier.clip(CircleShape).background(if (active) c.surfaceHigh else androidx.compose.ui.graphics.Color.Transparent)
             .border(1.dp, if (active) c.text.copy(alpha = .5f) else c.border, CircleShape)
-            .tap(onLongClick = onLong, onClick = onClick).height(52.dp).padding(horizontal = 20.dp),
+            .tap(onLongClick = onLong, onClick = onClick).height(52.dp).padding(horizontal = 24.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Ico(icon, tint = if (active) c.text else c.textDim, size = 22.dp); Spacer(Modifier.width(10.dp))
@@ -248,13 +248,14 @@ private fun AddDeviceSheet(onDismiss: () -> Unit) {
     var name by remember { mutableStateOf("") }
     var url by remember { mutableStateOf("") }
     var pass by remember { mutableStateOf("") }
+    var link by remember { mutableStateOf("") }
     var auth by remember { mutableStateOf("basic") }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     OcSheet(onDismiss, "Add device", skipHalf = false) {
-        Column(Modifier.imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Txt("Control OpenCode that runs on your computer. On it, run this — it starts OpenCode and shows a QR code:", size = 16.sp, color = c.textDim, lineHeight = 22.sp)
-            Txt(QR_COMMAND, Modifier.clip(Oc.round(14.dp)).background(c.codeBg).padding(12.dp), size = 13.sp, family = Oc.mono)
+        Column(Modifier.imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Txt("Control OpenCode on your computer. On it, run `opencode pair --remote`, then scan the QR code it prints:", size = 16.sp, color = c.textDim, lineHeight = 22.sp)
+            Txt(PAIR_COMMAND, Modifier.clip(Oc.round(14.dp)).background(c.codeBg).padding(16.dp), size = 13.sp, family = Oc.mono)
             // QR scanner from Play services; without it the code can be opened with the phone's camera
             val ctx = androidx.compose.ui.platform.LocalContext.current
             Box(
@@ -271,7 +272,7 @@ private fun AddDeviceSheet(onDismiss: () -> Unit) {
                             }
                             .addOnFailureListener { error = "The scanner isn't available. Point your camera app at the code instead." }
                     }.onFailure { error = "The scanner isn't available. Point your camera app at the code instead." }
-                }.padding(vertical = 14.dp),
+                }.padding(vertical = 16.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -279,7 +280,17 @@ private fun AddDeviceSheet(onDismiss: () -> Unit) {
                     Txt("Scan QR code", size = 16.sp, color = c.bg)
                 }
             }
-            Txt("Or enter it by hand:", size = 14.sp, color = c.textDim, modifier = Modifier.padding(top = 6.dp))
+            Txt("Or paste the pairing link:", size = 14.sp, color = c.textDim)
+            OcTextField(link, { link = it }, placeholder = "https://….opentunnel.xyz/auth/connect/… or opencodepair://remote…")
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                SmallButton("Connect by link", {
+                    if (link.isBlank()) { error = "Paste the pairing link"; return@SmallButton }
+                    error = null
+                    if (app.ocmobile.data.ConnectLink.offer(link)) onDismiss()
+                    else error = "That's not an OpenCode pairing link"
+                })
+            }
+            Txt("Or enter it by hand:", size = 14.sp, color = c.textDim)
             OcTextField(name, { name = it }, placeholder = "Name (e.g. Laptop)")
             OcTextField(url, { url = it }, placeholder = "Address, e.g. 192.168.0.5:4096")
             OcTextField(pass, { pass = it }, placeholder = "Server password or pairing token", password = true)
@@ -306,5 +317,5 @@ private fun AddDeviceSheet(onDismiss: () -> Unit) {
     }
 }
 
-/** Command for the computer: starts OpenCode with a password and shows a QR code for the phone. */
-private const val QR_COMMAND = "curl -fsSL https://raw.githubusercontent.com/hugh0ah/cl0udly-mobile/main/tools/connect-qr.sh | sh"
+/** Official v2 command: prints the one-time link and the QR code for the phone. */
+private const val PAIR_COMMAND = "opencode pair --remote"

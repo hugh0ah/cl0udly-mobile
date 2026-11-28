@@ -411,7 +411,7 @@ private fun PdfPages(f: File) {
                 }
                 .graphicsLayer { scaleX = scale; scaleY = scale; translationX = dx; transformOrigin = TransformOrigin(0.5f, 0f) },
             contentPadding = PaddingValues(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             items(d.count) { i ->
                 val ratio = remember(i) { d.ratio(i) }

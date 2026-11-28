@@ -127,7 +127,7 @@ private fun AddConnectorDialog(onDone: () -> Unit) {
                 .onSuccess { onDone() }.onFailure { error = it.message }
         }
     }) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             OcTextField(name, { name = it }, placeholder = "Name (e.g. github)")
             Segmented(listOf("remote" to "Remote URL", "local" to "Local command"), kind, { kind = it })
             OcTextField(target, { target = it }, placeholder = if (kind == "remote") "https://…/mcp" else "npx -y @modelcontextprotocol/server-everything", mono = true)
@@ -162,7 +162,7 @@ fun ServerScreen(nav: Nav) {
                 }
                 Txt(label, size = 19.sp, color = color)
                 Txt("Ubuntu 24.04 (proot) · 127.0.0.1:${prefs.serverPort}", size = 15.sp, color = c.textDim, modifier = Modifier.padding(top = 4.dp))
-                Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     if (rt is RuntimeState.Running || rt is RuntimeState.Starting) SmallButton("Stop", { Graph.runtime.stopServer() }, danger = true)
                     else SmallButton("Start", { Graph.runtime.startServer() }, filled = true)
                     SmallButton("Restart", { Graph.runtime.stopServer(); scope.launch { kotlinx.coroutines.delay(1200); Graph.runtime.startServer() } })
@@ -222,7 +222,7 @@ private fun LogSheet(lines: List<String>, title: String = "Server log", onDismis
     val c = Oc.c
     val clip = LocalClipboardManager.current
     OcSheet(onDismiss, title, skipHalf = false) {
-        Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             SmallButton("Copy", { clip.setText(AnnotatedString(lines.joinToString("\n"))) })
         }
         Column(Modifier.fillMaxWidth().height(480.dp).verticalScroll(rememberScrollState(), reverseScrolling = true).padding(16.dp)) {
@@ -289,11 +289,11 @@ fun ProfileScreen(nav: Nav) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Avatar(112.dp) { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
             Spacer(Modifier.height(14.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 SmallButton(if (prefs.avatarPath.isBlank()) "Add photo" else "Change photo", { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) })
                 if (prefs.avatarPath.isNotBlank()) SmallButton("Remove", { File(prefs.avatarPath).delete(); prefs.avatarPath = "" })
             }
-            Column(Modifier.fillMaxWidth().padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.fillMaxWidth().padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Txt("What should we call you?", size = 17.sp, modifier = Modifier.padding(start = 4.dp))
                 OcTextField(name, { name = it })
                 Pill("Update profile", { prefs.userName = name.trim() }, enabled = name.trim() != prefs.userName, modifier = Modifier.fillMaxWidth())

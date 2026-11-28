@@ -226,7 +226,7 @@ fun Markdown(text: String, modifier: Modifier = Modifier, serif: Boolean = Graph
     val chat = LocalChatText.current
     // Claude: serif (unless turned off); Terminal and Desktop use their edition's font
     val family = Oc.reply
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         blocks.forEach { b ->
             when (b) {
                 is Block.Para -> MdText(remember(b.text, c) { buildAnnotatedString { inline(b.text, c, mono) } }, color = c.text, fontSize = 18.sp, lineHeight = if (chat) 30.sp else 28.sp, fontFamily = family)
@@ -256,7 +256,7 @@ fun Markdown(text: String, modifier: Modifier = Modifier, serif: Boolean = Graph
 private fun TableBlock(rows: List<List<String>>) {
     val c = Oc.c
     Box(Modifier.fillMaxWidth().clip(Oc.round(14.dp)).background(c.surface).horizontalScroll(rememberScrollState())) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             rows.forEachIndexed { r, cells ->
                 Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                     cells.forEach { cell -> Txt(cell, size = 15.sp, weight = if (r == 0) FontWeight.SemiBold else null, modifier = Modifier.width(120.dp)) }

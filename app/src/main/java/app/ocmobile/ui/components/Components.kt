@@ -187,7 +187,7 @@ fun Pill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, fille
         modifier.clip(Oc.pill)
             .then(if (filled) Modifier.background(bg) else Modifier.border(1.dp, c.border, Oc.pill))
             .tap(enabled = enabled, onClick = onClick)
-            .height(48.dp).padding(horizontal = 24.dp),
+            .height(52.dp).padding(horizontal = 28.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
@@ -514,7 +514,7 @@ fun Skeleton(modifier: Modifier = Modifier, lines: Int = 3, height: Dp = 16.dp) 
     val c = Oc.c
     val shimmer = if (app.ocmobile.ui.theme.rememberMotionEnabled()) rememberInfiniteTransition(label = "skeleton")
         .animateFloat(-1f, 2f, infiniteRepeatable(tween(1300, easing = LinearEasing)), label = "shine") else null
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         repeat(lines) { i ->
             Box(
                 Modifier.fillMaxWidth(if (i == lines - 1 && lines > 1) 0.6f else 1f - i * 0.08f).height(height).clip(Oc.round(height / 2))

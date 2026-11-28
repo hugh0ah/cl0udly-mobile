@@ -76,9 +76,9 @@ fun DrawerContent(nav: Nav, close: () -> Unit) {
                 val navs = DrawerSections.shown().filter { it.key != "settings" || !Oc.look.id.kimiLike }.map { Triple(it.label, it.icon, it.route) }
                 if (Oc.look.id == "cards") {
                     // Cards: sections as 2×2 tiles
-                    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         navs.chunked(2).forEach { row ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                                 row.forEach { (l, ic, r) ->
                                     Column(Modifier.weight(1f).clip(Oc.round(16.dp)).background(c.surface).border(1.dp, c.border, Oc.round(16.dp)).tap(scale = 0.97f) { go(r) }.padding(14.dp)) {
                                         Ico(ic, tint = c.accent, size = 20.dp); Spacer(Modifier.height(10.dp)); Txt(l, size = 15.sp)

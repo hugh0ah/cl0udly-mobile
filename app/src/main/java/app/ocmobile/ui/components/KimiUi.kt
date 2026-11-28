@@ -459,7 +459,7 @@ fun KimiAddPanel(
                             }
                             else -> {
                                 // what to attach: three round buttons, like the input's own
-                                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                                     AddTile("Camera", Ic.Camera, Modifier.weight(1f)) { go(onCamera) }
                                     AddTile("Photos", Ic.Image, Modifier.weight(1f)) { go(onPhotos) }
                                     AddTile("Files", Ic.FileUp, Modifier.weight(1f)) { go(onFiles) }
@@ -513,7 +513,7 @@ private fun KimiToggleRow(title: String, on: Boolean, onChange: (Boolean) -> Uni
 fun AskIdeas(code: Boolean, onPick: (String) -> Unit) {
     val c = Oc.c
     val ideas = remember(code) { (if (code) CODE_IDEAS else CHAT_IDEAS).shuffled().take(3) }
-    Column(Modifier.padding(horizontal = 32.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.padding(horizontal = 32.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
         ideas.forEach { t ->
             Box(Modifier.clip(RoundedCornerShape(18.dp)).background(c.text.copy(alpha = 0.06f)).tap(scale = 0.97f) { onPick(t) }.padding(horizontal = 16.dp, vertical = 10.dp)) {
                 Txt(t, size = 15.sp, color = c.textDim, maxLines = 1)

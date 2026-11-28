@@ -461,7 +461,7 @@ private fun ChatStats(ctx: ContextInfo?) {
         else -> {
             Label("This chat", size = 14.sp, color = c.textDim)
             Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 stats.forEach { (l, v) ->
                     Column(
                         Modifier.weight(1f).clip(RoundedCornerShape(if (look.kimiLike) 20.dp else 12.dp))

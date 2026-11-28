@@ -238,7 +238,7 @@ private fun YouStep() {
         StepTitle("A bit about you", "So I can greet you and, if you want, remember what matters.")
         Txt("What should it call you?", Modifier.padding(horizontal = 24.dp), size = 14.sp, color = c.textDim)
         Spacer(Modifier.height(8.dp))
-        Box(Modifier.padding(horizontal = 20.dp).fillMaxWidth().clip(Oc.round(16.dp)).background(c.surface).border(1.dp, c.border, Oc.round(16.dp)).padding(horizontal = 16.dp, vertical = 15.dp)) {
+        Box(Modifier.padding(horizontal = 24.dp).fillMaxWidth().clip(Oc.round(16.dp)).background(c.surface).border(1.dp, c.border, Oc.round(16.dp)).padding(horizontal = 16.dp, vertical = 15.dp)) {
             if (prefs.userName.isEmpty()) Txt("Your name", size = 17.sp, color = c.textDim)
             BasicTextField(
                 prefs.userName, { prefs.userName = it.take(40) }, Modifier.fillMaxWidth(), singleLine = true,
@@ -248,7 +248,7 @@ private fun YouStep() {
         Spacer(Modifier.height(26.dp))
         Txt("Memory", Modifier.padding(horizontal = 24.dp), size = 14.sp, color = c.textDim)
         Spacer(Modifier.height(8.dp))
-        Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Choice(prefs.memoryEnabled, Ic.Scroll, "Remember me", "Keeps short notes about you and your projects on this phone, so you don't repeat yourself. You can see and delete everything.") { prefs.memoryEnabled = true; prefs.memoryAuto = true }
             Choice(!prefs.memoryEnabled, Ic.Ghost, "Start fresh every chat", "Nothing is saved between chats. You can turn memory on later.") { prefs.memoryEnabled = false }
         }
@@ -295,7 +295,7 @@ private fun AccessStep() {
     val battery = ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName)
     Scroll {
         StepTitle("Give it a hand", "All optional. Each one makes a feature work — you can change them later in Android settings.")
-        Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Access(Ic.Bell, "Notifications", "Answers, progress on the lock screen and Allow / Deny buttons", notif) {
                 ctx.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
@@ -348,7 +348,7 @@ private fun AccountStep(rt: RuntimeState, chosen: String?, onPick: (String) -> U
     val ready = rt is RuntimeState.Running
     Scroll {
         StepTitle("Connect an account", "Free models work without one. Sign in to unlock more — keys stay on this phone.")
-        Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             AccountOption("free", chosen, ready, Ic.Sparkle, "Start free", "No account — free models right away", primary = true, onPick = onPick)
             AccountOption("github", chosen, ready, Ic.GitHub, "Continue with GitHub", "Copilot's free models", onPick = onPick)
             AccountOption("google", chosen, ready, Ic.Globe, "Continue with Google", "Gemini's free tier", onPick = onPick)
@@ -357,7 +357,7 @@ private fun AccountStep(rt: RuntimeState, chosen: String?, onPick: (String) -> U
         }
         if (rt is RuntimeState.InstallFailed) {
             Txt(rt.message, Modifier.padding(horizontal = 24.dp, vertical = 16.dp), size = 14.sp, color = c.danger, lineHeight = 20.sp)
-            Box(Modifier.padding(horizontal = 20.dp).fillMaxWidth().height(50.dp).clip(Oc.pill).border(1.dp, c.border, Oc.pill).tap { Graph.scope.launch { Graph.runtime.install() } }, contentAlignment = Alignment.Center) {
+            Box(Modifier.padding(horizontal = 24.dp).fillMaxWidth().height(50.dp).clip(Oc.pill).border(1.dp, c.border, Oc.pill).tap { Graph.scope.launch { Graph.runtime.install() } }, contentAlignment = Alignment.Center) {
                 Txt("Retry setup", size = 16.sp)
             }
         } else if (chosen != null && !ready) {
@@ -394,7 +394,7 @@ private class TourPage(val say: String, val note: String)
 private val TOUR_PAGES = listOf(
     TourPage("Hi! I'm OpenRemote.", "A little cloud that lives on your phone. I write code, run it and chat with you — all right here, no computer needed."),
     TourPage("Just ask.", "While I work, tap the summary line to see every step: the commands I run, the files I edit, the live terminal."),
-    TourPage("Got a computer?", "Run one command on it and scan the QR code in Remote devices — then I work there too, right from this phone."),
+    TourPage("Got a computer?", "Run `opencode pair --remote` on it and scan the QR code in Remote devices — then I work there too, right from this phone."),
     TourPage("I don't work alone.", "For big tasks I can call helpers and run them in parallel. And I can remember what matters to you — only if you want."),
     TourPage("Let's be friends.", "Tap me, hold me, pet me. Waiting for a task? Visit my room — I'm undefeated at ping-pong. Mostly."),
 )
@@ -427,7 +427,7 @@ private fun TourPicture(i: Int) {
     val c = Oc.c
     val mono = Oc.mono
     when (i) {
-        1 -> Column(Modifier.fillMaxWidth().clip(Oc.round(14.dp)).border(1.dp, c.border, Oc.round(14.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        1 -> Column(Modifier.fillMaxWidth().clip(Oc.round(14.dp)).border(1.dp, c.border, Oc.round(14.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Txt("Ran 2 commands, edited ", size = 14.sp, color = c.textDim); Txt("app.py", size = 14.sp)
                 Txt(" +12", size = 14.sp, color = c.ok); Txt(" −3", size = 14.sp, color = c.danger)
@@ -445,11 +445,11 @@ private fun TourPicture(i: Int) {
             Spacer(Modifier.width(14.dp))
             Txt("Remote devices → Add device\n→ Scan QR code", size = 14.sp, color = c.textDim, lineHeight = 20.sp)
         }
-        3 -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        3 -> Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             TourChip(Ic.Users, "Team · 2 working")
             TourChip(Ic.Scroll, "Memory")
         }
-        4 -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        4 -> Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             TourChip(Ic.Sparkle, "Pet me")
             TourChip(Ic.Play, "Ping-pong")
         }
@@ -480,13 +480,13 @@ private fun SetupStep(icon: String, onIcon: (String) -> Unit) {
         StepTitle("Make it yours", "All of this lives in Settings too — change it whenever you like.")
         Txt("Theme", Modifier.padding(horizontal = 24.dp), size = 14.sp, color = c.textDim)
         Spacer(Modifier.height(8.dp))
-        Box(Modifier.padding(horizontal = 20.dp)) {
+        Box(Modifier.padding(horizontal = 24.dp)) {
             app.ocmobile.ui.components.Segmented(listOf("system" to "System", "dark" to "Dark", "light" to "Light"), mode, { mode = it; p.colorMode = it })
         }
         Spacer(Modifier.height(22.dp))
         Txt("Icon on your home screen", Modifier.padding(horizontal = 24.dp), size = 14.sp, color = c.textDim)
         Spacer(Modifier.height(10.dp))
-        Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(Modifier.padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             AppIcons.all.filter { it.id == "look_cloud" || it.id == "cloud_light" }.forEach { ic ->
                 val sel = icon == ic.id
                 Column(Modifier.clip(Oc.round(16.dp)).tap(scale = 0.95f) { onIcon(ic.id) }.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -498,7 +498,7 @@ private fun SetupStep(icon: String, onIcon: (String) -> Unit) {
             }
         }
         Spacer(Modifier.height(18.dp))
-        Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             SetupSwitch(Ic.Vibrate, "Vibration", "A light tap when you press things", haptics) { haptics = it; p.haptics = it }
             SetupSwitch(Ic.Cloud, "OpenRemote on the home screen", "The cloud that greets you", mascot) { mascot = it; p.mascotOn = it }
             SetupSwitch(Ic.Chat, "The assistant is OpenRemote", "It knows its name and where it lives; names its real model when asked", persona) { persona = it; p.mascotPersona = it }

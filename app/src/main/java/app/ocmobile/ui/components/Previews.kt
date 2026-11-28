@@ -25,13 +25,13 @@ private fun CloudPreview(dark: Boolean, content: @Composable () -> Unit) {
     if (!Graph.isPrefsReady()) Graph.prefs = Prefs(LocalContext.current)
     val colors = if (dark) Looks.cloud.dark else Looks.cloud.light
     CompositionLocalProvider(LocalOc provides colors) {
-        Column(Modifier.background(colors.bg).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { content() }
+        Column(Modifier.background(colors.bg).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) { content() }
     }
 }
 
 @Composable
 private fun Kit() {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Spinner()
         OcSwitch(true) {}
         OcSwitch(false) {}

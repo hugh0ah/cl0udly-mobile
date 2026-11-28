@@ -269,7 +269,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                     }
                     item(key = "tail") {
                         // "Thinking…" fades in and out: without it the chat tail jumped in height
-                        Column(Modifier.fillMaxWidth().animateContentSize(tween(140)).padding(horizontal = 20.dp)) {
+                        Column(Modifier.fillMaxWidth().animateContentSize(tween(140)).padding(horizontal = 24.dp)) {
                             chat.loadError?.let { Txt(it, size = 14.sp, color = c.danger) }
                             // right after a reply ends the mascot reacts for a moment, by its eyes
                             val outcome = app.ocmobile.ui.components.MascotSignals.outcome
@@ -476,7 +476,7 @@ private fun DiffSheet(id: String, directory: String?, onDismiss: () -> Unit) {
         val list = files
         if (list == null) Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) { Spinner(28.dp) }
         else if (list.isEmpty()) Txt("No file changes in this session yet.", color = c.textDim, modifier = Modifier.padding(24.dp))
-        else LazyColumn(Modifier.padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        else LazyColumn(Modifier.padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             items(list) { f ->
                 var open by remember { mutableStateOf(false) }
                 Column(Modifier.padding(horizontal = 16.dp)) {
@@ -492,7 +492,7 @@ private fun DiffSheet(id: String, directory: String?, onDismiss: () -> Unit) {
                     when (kept[name]) {
                         "keep" -> Txt("Kept", size = 13.sp, color = c.ok, modifier = Modifier.padding(top = 6.dp, start = 6.dp))
                         "undone" -> Txt("Undone — the file is back as it was", size = 13.sp, color = c.textDim, modifier = Modifier.padding(top = 6.dp, start = 6.dp))
-                        else -> if (!Graph.devices.isRemote) Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        else -> if (!Graph.devices.isRemote) Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                             app.ocmobile.ui.components.SmallButton("Keep", { kept[name] = "keep" }, filled = true)
                             app.ocmobile.ui.components.SmallButton("Undo", { confirm = f })
                         }
@@ -541,7 +541,7 @@ private fun RetryCard(r: app.ocmobile.data.RetryInfo, nav: Nav, onStop: () -> Un
             }
         }
         @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-        androidx.compose.foundation.layout.FlowRow(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        androidx.compose.foundation.layout.FlowRow(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             if (r.message.contains("Free usage", ignoreCase = true)) {
                 val scope = androidx.compose.runtime.rememberCoroutineScope()
                 app.ocmobile.ui.components.SmallButton("Free options", { nav.push(app.ocmobile.ui.Route.Login) }, filled = true)

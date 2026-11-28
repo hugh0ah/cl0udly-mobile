@@ -58,7 +58,7 @@ fun TimelineSheet(chat: Chat, onDismiss: () -> Unit) {
                     Timeline.Kind.Helper -> androidx.compose.ui.graphics.Color(0xFF7CC6A4)
                     else -> c.textDim
                 }
-                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
                     Txt(fmt.format(java.util.Date(s.at)), Modifier.width(64.dp).padding(top = 2.dp), size = 12.sp, color = c.textDim, family = Oc.mono)
                     // the line through the day, a dot per step
                     Column(Modifier.width(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {

@@ -33,6 +33,9 @@ import kotlin.coroutines.resumeWithException
 
 class ApiException(val code: Int, message: String) : IOException(message)
 
+/** OpenCode v2.4.2 validates `limit` with Zod: `Expected a value less than or equal to 200 at ["limit"]`. */
+internal fun clampLimit(value: Int): Int = value.coerceIn(1, 200)
+
 /** REST API client for OpenCode v2 (`/api/...`); also reads v1-shaped answers when a 1.x server is used. */
 class OpenCodeApi(private val prefs: Prefs) {
     val baseUrl get() = Graph.devices.active()?.url ?: "http://127.0.0.1:${prefs.serverPort}"
@@ -196,10 +199,10 @@ class OpenCodeApi(private val prefs: Prefs) {
     /** v2 moved `directory` into `location.directory`; keep one shape for the UI. */
     private fun normalize(s: Session) = s.copy(directory = s.directory.ifBlank { s.location?.str("directory") ?: "" })
 
-    suspend fun listSessions(directory: String? = null, limit: Int = 300, search: String? = null): List<Session> =
+    suspend fun listSessions(directory: String? = null, limit: Int = 200, search: String? = null): List<Session> =
         OcJson.decodeFromJsonElement(
             ListSerializer(Session.serializer()),
-            call("GET", "/api/session", dir(directory) + mapOf("limit" to limit.toString(), "search" to search)) ?: JsonArray(emptyList()),
+            call("GET", "/api/session", dir(directory) + mapOf("limit" to clampLimit(limit).toString(), "search" to search)) ?: JsonArray(emptyList()),
         ).map(::normalize)
 
     suspend fun createSession(directory: String, title: String? = null, permission: JsonArray? = null): Session {
@@ -256,8 +259,8 @@ class OpenCodeApi(private val prefs: Prefs) {
     suspend fun statuses(directory: String?): Map<String, JsonObject> =
         (call("GET", "/api/session/active", dir(directory)) as? JsonObject)?.mapNotNull { (k, v) -> (v as? JsonObject)?.let { k to it } }?.toMap().orEmpty()
 
-    suspend fun messages(id: String, directory: String?, limit: Int = 300): List<MessageWithParts> =
-        parseMessages(call("GET", "/api/session/$id/message", dir(directory) + mapOf("limit" to limit.toString())) ?: JsonArray(emptyList()))
+    suspend fun messages(id: String, directory: String?, limit: Int = 200): List<MessageWithParts> =
+        parseMessages(call("GET", "/api/session/$id/message", dir(directory) + mapOf("limit" to clampLimit(limit).toString())) ?: JsonArray(emptyList()))
 
     /** v2 removed the todo endpoint; the UI simply shows no todos. */
     suspend fun todos(id: String, directory: String?): JsonArray = JsonArray(emptyList())
@@ -486,6 +489,7 @@ class OpenCodeApi(private val prefs: Prefs) {
 
     suspend fun findFiles(query: String, directory: String?): List<String> =
         (call("GET", "/api/fs/find", dir(directory) + mapOf("query" to query, "limit" to "20")) as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.content }
+        // fs/find's limit is capped as well; 20 is safely below it.
 
     /**
      * A file's contents from the server's computer (inside the project): text as is, anything else as

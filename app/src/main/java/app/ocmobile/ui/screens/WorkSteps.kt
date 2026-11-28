@@ -218,7 +218,7 @@ private fun StepRow(p: Part, onImage: (String) -> Unit) {
         }
         // a running command expands by itself: you can see what's happening
         AnimatedVisibility(open || (name == "bash" && live), enter = fadeIn(tween(84)) + expandVertically(tween(132)), exit = fadeOut(tween(54)) + shrinkVertically(tween(108))) {
-            Column(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 when {
                     p.type == "reasoning" -> Txt(p.text.trim(), size = 14.sp, color = c.textDim, lineHeight = 21.sp, modifier = Modifier.padding(horizontal = 2.dp))
                     name == "bash" -> CommandView(p)
@@ -248,7 +248,7 @@ private fun CommandView(p: Part) {
     val command = st?.obj("input")?.firstStr("command").orEmpty()
     val out = (st?.obj("metadata")?.str("output") ?: st?.str("output")).orEmpty().trimEnd().takeUnless { it == "(no output)" }.orEmpty()
     val exit = st?.obj("metadata")?.str("exit")?.toIntOrNull()
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(Modifier.fillMaxWidth().clip(Oc.round(10.dp)).background(c.codeBg).padding(horizontal = 12.dp, vertical = 10.dp)) {
             Text("$", color = c.textDim, fontFamily = Oc.mono, fontSize = 13.sp, lineHeight = 19.sp)
             Spacer(Modifier.width(10.dp))

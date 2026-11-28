@@ -102,12 +102,12 @@ fun GitHubScreen(nav: Nav) {
                         Spacer(Modifier.height(18.dp))
                         Txt(
                             "Just ask in a chat: \"clone my repo …\", \"fix the bug and push\", \"open a PR\".",
-                            Modifier.padding(horizontal = 20.dp), size = 15.sp, color = c.textDim, lineHeight = 21.sp,
+                            Modifier.padding(horizontal = 24.dp), size = 15.sp, color = c.textDim, lineHeight = 21.sp,
                         )
                         Spacer(Modifier.height(18.dp))
                         Row(Modifier.padding(horizontal = 16.dp)) { SmallButton("Sign out", { scope.launch { GitHub.signOut() } }, danger = true) }
                     }
-                    else -> Column(Modifier.padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    else -> Column(Modifier.padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Spacer(Modifier.height(28.dp))
                         Box(Modifier.size(84.dp).clip(if (look == "terminal") RectangleShape else CircleShape).background(c.surface), contentAlignment = Alignment.Center) {
                             Ico(Ic.GitHub, size = 42.dp)
@@ -141,7 +141,7 @@ private fun copy(ctx: Context, s: String) =
 private fun CodeStep(ctx: Context, st: GitHub.State.Code, mono: androidx.compose.ui.text.font.FontFamily?) {
     val c = Oc.c
     val shape = when (Oc.look.id) { "terminal" -> RectangleShape; "hairline" -> RoundedCornerShape(2.dp); else -> Oc.round(24.dp) }
-    Column(Modifier.padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.height(24.dp))
         Txt("Enter this code on GitHub", size = 20.sp, weight = FontWeight.Medium)
         Spacer(Modifier.height(18.dp))

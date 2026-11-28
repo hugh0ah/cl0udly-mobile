@@ -75,7 +75,7 @@ fun MessageActionsSheet(
 fun SelectTextSheet(text: String, onDismiss: () -> Unit) {
     val c = Oc.c
     OcSheet(onDismiss, "Select text", skipHalf = false) {
-        Box(Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
+        Box(Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 24.dp)) {
             SelectionContainer { Text(text, color = c.text, fontSize = 17.sp, lineHeight = 26.sp, fontFamily = Oc.body) }
         }
     }

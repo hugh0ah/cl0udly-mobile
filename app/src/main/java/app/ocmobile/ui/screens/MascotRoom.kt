@@ -140,12 +140,12 @@ private fun Room(onPlay: (String) -> Unit) {
         Txt("Petted $pets ${if (pets == 1) "time" else "times"} · best rally ${Graph.prefs.pongBest}", size = 13.sp, color = c.textDim)
         Spacer(Modifier.height(14.dp))
         // a voice conversation with the cloud, then the games, two in a row
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.width(310.dp).clip(Oc.round(18.dp)).background(c.accent).tap(scale = 0.96f) { onPlay("talk") }.padding(vertical = 13.dp), contentAlignment = Alignment.Center) {
                 Txt("Talk with OpenRemote", size = 15.sp, color = c.bg, weight = FontWeight.Medium)
             }
             GAMES.chunked(2).forEach { pair ->
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     pair.forEach { (id, name) ->
                         Box(Modifier.width(150.dp).clip(Oc.round(18.dp)).background(if (id == "pong") c.text else c.surface).border(1.dp, c.border, Oc.round(18.dp))
                             .tap(scale = 0.96f) { onPlay(id) }.padding(vertical = 13.dp), contentAlignment = Alignment.Center) {

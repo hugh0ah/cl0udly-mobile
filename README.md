@@ -30,7 +30,7 @@ Current version: **v0.0.1 beta-4**. Android 8+, arm64. Unofficial client.
 
 **Interfaces.** The default look is OpenRemote: graphite with quiet pixel clouds and a small cloud that acts out what the agent is doing. It reacts to taps, petting, shaking and charging, dresses up for holidays and has its own room with ping-pong. In this look the assistant introduces itself as OpenRemote and names its real model when asked. All of it can be tuned in Settings → OpenRemote. Several other looks are in Settings, including OpenCode Desktop and OpenCode Terminal. The app icon can follow the look.
 
-**Your computer.** Remote devices → Add device → Scan QR code. With OpenCode v2 (2.0.25+) on the computer, run `opencode pair --remote` (any network) or `opencode service set hostname 0.0.0.0 && opencode pair` (same Wi-Fi), then scan the official QR. The app also understands `opencodepair://remote?…` links and typed pairing codes. Alternatively, `curl -fsSL https://raw.githubusercontent.com/hugh0ah/cl0udly-mobile/main/tools/connect-qr.sh | sh` starts a v2 server on the LAN and prints the pairing QR.
+**Your computer.** Remote devices → Add device → Scan QR code. With OpenCode v2 (2.0.25+) on the computer, run `opencode pair --remote` (any network) or `opencode service set hostname 0.0.0.0 && opencode pair` (same Wi-Fi), then scan the official QR. The app also understands `opencodepair://remote?…` links, `https://…opentunnel.xyz/auth/connect/…` URLs and typed pairing codes; you can paste the link directly in Add device. The optional `tools/connect-qr.sh` helper still starts a v2 server on the LAN for same-network use.
 
 **Memory.** The agent keeps facts in markdown files under `/root/memory` and sorts them by topic. You can view and edit them in Settings → Memory.
 

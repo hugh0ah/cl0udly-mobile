@@ -182,8 +182,8 @@ private object Player {
 @Composable
 fun FileCards(files: List<File>) {
     val (media, rest) = files.partition { OutFiles.mime(it).let { m -> m.startsWith("image/") || m.startsWith("video/") || m.startsWith("audio/") } }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (media.isNotEmpty()) androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        if (media.isNotEmpty()) androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             media.forEach { MediaTile(it) }
         }
         rest.forEach { FileCard(it) }
@@ -405,7 +405,7 @@ object RemoteFiles {
 /** Cards for files on the computer (Remote Control): a name and size; a tap opens it in the viewer. */
 @Composable
 fun RemoteFileCards(paths: List<String>, directory: String?) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         paths.forEach { p ->
             val info by produceState<kotlinx.serialization.json.JsonObject?>(null, p, directory) { value = RemoteFiles.get(p, directory) }
             info?.let { o -> RemoteCard(p, directory, o) }

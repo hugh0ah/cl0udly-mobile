@@ -1,5 +1,6 @@
 package app.ocmobile
 
+import app.ocmobile.api.clampLimit
 import app.ocmobile.api.OcJson
 import app.ocmobile.api.Session
 import app.ocmobile.data.Updater
@@ -32,6 +33,14 @@ class V2ProtocolTest {
         val raw = """{"location":{"directory":"/tmp/project"},"data":[{"id":"ses_1","location":{"directory":"/tmp/project"}}],"cursor":{"previous":null,"next":null}}"""
         val o = OcJson.parseToJsonElement(raw) as JsonObject
         assertEquals("ses_1", (o["data"] as? kotlinx.serialization.json.JsonArray)?.get(0)?.let { (it as JsonObject).str("id") })
+    }
+
+    @Test fun limitsNeverExceedV2Maximum() {
+        assertEquals(200, clampLimit(1000))
+        assertEquals(200, clampLimit(500))
+        assertEquals(200, clampLimit(201))
+        assertEquals(4, clampLimit(4))
+        assertEquals(1, clampLimit(0))
     }
 
     @Test fun updateVersionCompare() {

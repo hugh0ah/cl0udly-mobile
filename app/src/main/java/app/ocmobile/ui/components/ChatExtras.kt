@@ -60,7 +60,7 @@ fun InterruptedCard(id: String) {
         Spacer(Modifier.height(6.dp))
         Txt("The server stopped while OpenCode was working, so it didn't finish. Continue from where it stopped?", size = 14.sp, color = c.textDim, lineHeight = 20.sp)
         Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             SmallButton("Cancel", { Graph.chats.dismissInterrupted(id) })
             SmallButton("Continue", { scope.launch { runCatching { Graph.chats.resumeInterrupted(ctx, id) }.onFailure { Graph.chats.toasts.tryEmit(it.message ?: "Could not continue") } } }, filled = true)
         }
@@ -94,7 +94,7 @@ fun PreviewChips(chat: Chat, id: String, nav: Nav) {
     val c = Oc.c
     val targets = remember(chat.messages.size, chat.messages.lastOrNull()?.parts?.size) { previewTargets(chat) }
     if (targets.isEmpty()) return
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         targets.forEach { (label, url) ->
             Row(
                 Modifier.clip(CircleShape).background(c.surface).border(1.dp, c.border, CircleShape).tap(scale = 0.96f) { nav.push(Route.Preview(url, id)) }

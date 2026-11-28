@@ -100,7 +100,7 @@ fun ArtifactsScreen(nav: Nav, onMenu: () -> Unit) {
         when {
             list == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Spinner(32.dp) }
             list.isEmpty() -> EmptyState(Ic.Puzzle, "No artifacts yet", "Files that OpenCode creates in your sessions will show up here.", Modifier.padding(top = 80.dp))
-            else -> LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            else -> LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 items(list, key = { it.file + it.sessionTitle }) { a ->
                     Row(
                         Modifier.fillMaxWidth().clip(Oc.round(30.dp)).background(androidx.compose.ui.graphics.Color.Black.copy(alpha = .22f)).border(1.dp, c.border.copy(alpha = .6f), Oc.round(30.dp))
@@ -129,7 +129,7 @@ fun ArtifactsScreen(nav: Nav, onMenu: () -> Unit) {
     open?.let { a ->
         val clip = LocalClipboardManager.current
         OcSheet({ open = null }, a.file.substringAfterLast('/'), skipHalf = false) {
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Txt(a.file, size = 14.sp, color = Oc.c.textDim)
                 a.content?.let { CodeBlock(it, a.file.substringAfterLast('.', "")) }
                 if (a.content == null) a.patch?.let { DiffView(it) }

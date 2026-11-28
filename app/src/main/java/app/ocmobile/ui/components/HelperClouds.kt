@@ -385,7 +385,7 @@ fun TaskPermissionPanel(r: PermissionReq, directory: String?) {
         (r.metadata["description"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.let {
             Txt(it, Modifier.padding(top = 10.dp).fillMaxWidth().clip(Oc.round(12.dp)).background(c.bg).padding(12.dp), size = 14.sp)
         }
-        Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             SmallButton("Allow once", { reply("once") }, filled = true)
             if (ref != null) SmallButton("Always", {
                 Team.setAlways(ref, true)

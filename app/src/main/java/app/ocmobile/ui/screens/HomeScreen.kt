@@ -150,9 +150,9 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
                                 LookHome(Oc.look.id, code) { state.text = it }
                             } else if (Oc.desktop) {
                                 // desktop: a dim label without captions, project chips under the input
-                                app.ocmobile.ui.components.PixelWordmark(Modifier.padding(horizontal = 20.dp).graphicsLayer { alpha = 0.32f })
+                                app.ocmobile.ui.components.PixelWordmark(Modifier.padding(horizontal = 24.dp).graphicsLayer { alpha = 0.32f })
                             } else {
-                                app.ocmobile.ui.components.PixelWordmark(Modifier.padding(horizontal = 20.dp))
+                                app.ocmobile.ui.components.PixelWordmark(Modifier.padding(horizontal = 24.dp))
                                 Spacer(Modifier.height(28.dp))
                                 ModeLine(code)
                                 Spacer(Modifier.height(20.dp))

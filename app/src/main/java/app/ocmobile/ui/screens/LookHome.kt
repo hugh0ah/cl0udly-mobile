@@ -169,7 +169,7 @@ private fun CardsHome(code: Boolean, onPick: (String) -> Unit) {
         Txt("Pick a card or just type below.", Modifier.padding(start = 4.dp), size = 14.sp, color = c.textDim)
         Spacer(Modifier.height(16.dp))
         list.chunked(2).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 row.forEach { i ->
                     Column(
                         Modifier.weight(1f).clip(Oc.round(18.dp)).background(c.surface).border(1.dp, c.border, Oc.round(18.dp))
@@ -197,7 +197,7 @@ private fun ChatGptHome(code: Boolean, onPick: (String) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Txt(if (code) "What are we working on?" else "What can I help with?", size = 25.sp, family = Oc.heading, weight = FontWeight.SemiBold, align = TextAlign.Center)
         Spacer(Modifier.height(26.dp))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             ideas(code).forEach { i ->
                 Row(
                     Modifier.clip(CircleShape).border(1.dp, c.border, CircleShape).tap { onPick(i.prompt) }.padding(horizontal = 14.dp, vertical = 9.dp),

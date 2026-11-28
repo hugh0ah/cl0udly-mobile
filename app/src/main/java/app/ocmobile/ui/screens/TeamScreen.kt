@@ -114,7 +114,7 @@ fun TeamPanel(addNow: Boolean = false, onAll: (() -> Unit)? = null, onCreated: (
             Modifier.padding(top = 10.dp, start = 4.dp, bottom = 6.dp), size = 14.sp, color = c.textDim, lineHeight = 20.sp,
         )
         androidx.compose.animation.AnimatedVisibility(mode == "manual") {
-            Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 8.dp)) {
+            Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp), modifier = Modifier.padding(top = 8.dp)) {
                 members.forEachIndexed { i, m ->
                     androidx.compose.runtime.key(m.name) {
                         val pop = remember { androidx.compose.animation.core.Animatable(if (Team.justAdded == m.name) 0f else 1f) }
@@ -132,7 +132,7 @@ fun TeamPanel(addNow: Boolean = false, onAll: (() -> Unit)? = null, onCreated: (
             }
         }
         androidx.compose.animation.AnimatedVisibility(mode == "auto") {
-            Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 8.dp)) {
+            Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp), modifier = Modifier.padding(top = 8.dp)) {
                 Txt("At most", Modifier.padding(start = 4.dp), size = 13.sp, color = c.textDim)
                 Segmented(listOf("1" to "1", "2" to "2", "3" to "3", "4" to "4", "5" to "5"), max, { max = it; prefs.teamMax = it })
                 Txt("Models the helpers can use", Modifier.padding(start = 4.dp, top = 6.dp), size = 13.sp, color = c.textDim)

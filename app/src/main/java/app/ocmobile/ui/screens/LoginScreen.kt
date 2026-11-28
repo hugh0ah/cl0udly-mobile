@@ -101,7 +101,7 @@ fun LoginScreen(nav: Nav) {
                 Txt("Free models work without an account. Sign in to add more models — your keys and memory stay on this phone.", size = 16.sp, color = c.textDim, align = TextAlign.Center, lineHeight = 23.sp)
             }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Rise(shown, 3) {
                 Box(
                     Modifier.fillMaxWidth().height(56.dp).clip(Oc.pill).background(c.text).tap(onClick = { leave() }),

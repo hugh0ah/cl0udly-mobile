@@ -133,14 +133,14 @@ fun SkillsScreen(nav: Nav) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 32.dp)) {
             Txt(
                 "Skills teach OpenCode how to do a job your way. It loads one when the task fits, or when you type /name in the chat.",
-                Modifier.padding(horizontal = 20.dp).padding(bottom = 14.dp), size = 15.sp, color = c.textDim, lineHeight = 21.sp,
+                Modifier.padding(horizontal = 24.dp).padding(bottom = 14.dp), size = 15.sp, color = c.textDim, lineHeight = 21.sp,
             )
-            Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 AddTile(Ic.Chat, "Create in chat", "Describe it, OpenCode writes it", Modifier.weight(1f)) { chat() }
                 AddTile(Ic.Edit, "Write it", "Name, when to use, steps", Modifier.weight(1f)) { nav.push(Route.SkillEdit("")) }
             }
             Spacer(Modifier.height(10.dp))
-            Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 AddTile(Ic.FileUp, "Import file", "Claude or ChatGPT .zip, .skill, SKILL.md", Modifier.weight(1f)) { importer.launch(arrayOf("*/*")) }
                 AddTile(Ic.Copy, "Paste instructions", "From a custom GPT or a Claude project", Modifier.weight(1f)) { paste = true }
             }
@@ -149,21 +149,21 @@ fun SkillsScreen(nav: Nav) {
 
             SectionLabel("Your skills")
             val shown = mine.filter { hit(it.name, it.description) }
-            if (mine.isEmpty()) Txt("No skills yet. Make one above, or import the ones you use in Claude or ChatGPT.", Modifier.padding(horizontal = 20.dp), size = 15.sp, color = c.textDim, lineHeight = 21.sp)
-            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (mine.isEmpty()) Txt("No skills yet. Make one above, or import the ones you use in Claude or ChatGPT.", Modifier.padding(horizontal = 24.dp), size = 15.sp, color = c.textDim, lineHeight = 21.sp)
+            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 shown.forEach { s -> SkillCard(s.name, s.description, if (s.files > 1) "${s.files} files" else null) { nav.push(Route.SkillEdit(s.name)) } }
             }
             val bi = builtIn.filter { hit(it.name, it.description) }
             if (bi.isNotEmpty()) {
                 SectionLabel("Built in")
-                Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     bi.forEach { s -> SkillCard(s.name, s.description.orEmpty(), "read only") { nav.push(Route.SkillEdit("builtin:" + s.name)) } }
                 }
             }
             val cm = cmds.filter { hit(it.name, it.description) }
             if (cm.isNotEmpty()) {
                 SectionLabel("Commands")
-                Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     cm.forEach { s -> SkillCard(s.name, s.description.orEmpty(), "command", icon = Ic.Terminal) {} }
                 }
             }
@@ -229,7 +229,7 @@ private fun PasteSheet(onDismiss: () -> Unit, onSave: (String, String, String) -
     var desc by remember { mutableStateOf("") }
     var text by remember { mutableStateOf("") }
     OcSheet(onDismiss, title = "Paste instructions") {
-        Column(Modifier.verticalScroll(rememberScrollState()).imePadding().padding(horizontal = 20.dp).padding(bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).imePadding().padding(horizontal = 24.dp).padding(bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Txt(
                 "ChatGPT: open your GPT → Edit → Configure and copy Instructions. Claude: copy a project's instructions. They become a skill you can call with /name.",
                 size = 14.sp, color = c.textDim, lineHeight = 20.sp,
@@ -273,7 +273,7 @@ fun SkillEditScreen(arg: String, nav: Nav) {
                 if (!builtIn && !isNew) IconBtn(Ic.Trash, { confirmDelete = true })
             },
         )
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             if (builtIn) {
                 Txt(desc, size = 15.sp, color = c.textDim, lineHeight = 21.sp)
                 Box(Modifier.fillMaxWidth().skillCard().padding(16.dp)) { Txt(body, size = 13.sp, family = Oc.mono, lineHeight = 19.sp) }
@@ -288,7 +288,7 @@ fun SkillEditScreen(arg: String, nav: Nav) {
             if (existing != null && existing.files > 1)
                 Txt("Plus ${existing.files - 1} more files in ${Skills.DIR}/${existing.name}", size = 13.sp, color = c.textDim)
         }
-        if (!builtIn) Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (!builtIn) Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             if (!isNew) SmallButton("Try in chat", {
                 val go = { n: String ->
                     scope.launch {

@@ -125,9 +125,9 @@ fun UserBubble(m: ChatMessage, onImage: (String) -> Unit, onSelect: () -> Unit, 
         }
     val text = m.parts.filter { it.type == "text" && it.raw.str("synthetic") != "true" }.joinToString("\n") { it.text }
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalAlignment = Alignment.End) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalAlignment = Alignment.End) {
         if (images.isNotEmpty()) {
-            Row(Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 images.forEach { p -> p.raw.str("url")?.let { u -> ImageThumb(u, 132.dp, { onImage(u) }) } }
             }
         }
@@ -167,7 +167,7 @@ fun UserBubble(m: ChatMessage, onImage: (String) -> Unit, onSelect: () -> Unit, 
                     }
                 }
                 // Cards: a card with a header
-                "card" -> Column(Modifier.widthIn85().clip(Oc.round(18.dp)).background(c.surface).border(1.dp, c.border, Oc.round(18.dp)).longPressAnchored(onLong).padding(14.dp)) {
+                "card" -> Column(Modifier.widthIn85().clip(Oc.round(18.dp)).background(c.surface).border(1.dp, c.border, Oc.round(18.dp)).longPressAnchored(onLong).padding(18.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(6.dp).clip(CircleShape).background(c.accent)); Spacer(Modifier.width(8.dp))
                         Txt("You", size = 13.sp, color = c.textDim, weight = FontWeight.Medium); Spacer(Modifier.width(6.dp)); Txt(hhmm(m.info.time.created), size = 12.sp, color = c.textDim)
@@ -211,8 +211,8 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
     val look = Oc.look
     val frame = when (look.reply) {
         "bubble" -> Modifier.padding(start = 10.dp, end = 40.dp).clip(TailShape(right = false)).background(c.surface).padding(start = 20.dp, end = 14.dp, top = 10.dp, bottom = 10.dp)
-        "card" -> Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(Oc.round(18.dp)).background(c.surface).border(1.dp, c.border, Oc.round(18.dp)).padding(14.dp)
-        else -> Modifier.fillMaxWidth().padding(horizontal = 20.dp)
+        "card" -> Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(Oc.round(18.dp)).background(c.surface).border(1.dp, c.border, Oc.round(18.dp)).padding(18.dp)
+        else -> Modifier.fillMaxWidth().padding(horizontal = 24.dp)
     }
     val textAll = parts.filter { it.type == "text" }.joinToString("\n\n") { it.text }
     val boxed = look.reply != "plain"
@@ -244,7 +244,7 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
         } }
     }
     Column(Modifier.fillMaxWidth()) {
-    Column(frame, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(frame, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         // Hairline: mono label with a blue square
         // the label goes only above the first message of a reply, not above every step
         if (!first && look.reply == "plain") Unit
@@ -370,13 +370,13 @@ private fun ErrorCard(name: String?, message: String, sessionId: String) {
         if (text.isNotBlank()) scope.launch { runCatching { Graph.chats.edit(ctx, sessionId, last, text, emptyList()) }.onFailure { Graph.chats.toasts.tryEmit(it.message ?: "Couldn't send again") } }
     }
     // a calm card, not a red alarm: what happened, why, and the way on
-    Column(Modifier.fillMaxWidth().clip(Oc.round(18.dp)).background(c.surface).border(1.dp, if (t.quiet) c.border else c.danger.copy(alpha = .3f), Oc.round(18.dp)).padding(16.dp)) {
+    Column(Modifier.fillMaxWidth().clip(Oc.round(18.dp)).background(c.surface).border(1.dp, if (t.quiet) c.border else c.danger.copy(alpha = .3f), Oc.round(18.dp)).padding(20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Ico(if (t.quiet) Ic.Stop else Ic.Warning, tint = if (t.quiet) c.textDim else c.danger, size = 20.dp); Spacer(Modifier.width(10.dp))
             Txt(t.title, size = 15.sp, weight = FontWeight.Medium)
         }
         Txt(t.hint, Modifier.padding(top = 6.dp), size = 14.sp, color = c.textDim, lineHeight = 20.sp)
-        Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             if (t.retry) SmallButton("Try again", { again() }, filled = true)
             if (t.compact) SmallButton("Compact chat", {
                 scope.launch { runCatching { Graph.api.summarize(sessionId, Graph.chats.session(sessionId)?.directory, Graph.prefs.providerId, Graph.prefs.modelId) } }
@@ -523,7 +523,7 @@ fun ToolCard(p: Part, onImage: (String) -> Unit) {
             LiveTerminal(input?.firstStr("command").orEmpty(), state?.obj("metadata")?.str("output").orEmpty())
         }
         AnimatedVisibility(open, enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(120)) + androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(180)), exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(80)) + androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(150))) {
-            Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 if (name == "todowrite") {
                     input?.arr("todos")?.forEach { t ->
                         val o = t as? JsonObject ?: return@forEach
@@ -577,14 +577,14 @@ fun PermissionCard(r: PermissionReq, directory: String?) {
         Graph.chats.permissions.value = Graph.chats.permissions.value.filterNot { it.id == r.id }
         scope.launch { runCatching { Graph.api.replyPermission(r.id, directory, kind) } }
     }
-    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(Oc.round(24.dp)).background(c.surface).border(1.dp, c.border, Oc.round(24.dp)).padding(16.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(Oc.round(24.dp)).background(c.surface).border(1.dp, c.border, Oc.round(24.dp)).padding(20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Ico(Ic.Shield, tint = c.warn, size = 22.dp); Spacer(Modifier.width(10.dp))
             Txt("Permission needed", size = 17.sp, weight = FontWeight.Medium)
         }
         Txt(r.permission, size = 15.sp, color = c.textDim, modifier = Modifier.padding(top = 8.dp))
         r.patterns.take(3).forEach { Txt(it, size = 14.sp, family = Oc.mono, maxLines = 2, modifier = Modifier.padding(top = 4.dp)) }
-        Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             SmallButton("Deny", { reply("reject") }, danger = true)
             SmallButton("Allow once", { reply("once") }, filled = true)
             SmallButton("Always", { reply("always") })
@@ -628,7 +628,7 @@ fun QuestionPanel(q: QuestionReq, directory: String?) {
             }
             IconBtn(Ic.Close, { skip() }, size = 44.dp, iconSize = 20.dp, tint = c.textDim)
         }
-        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
             item.options.forEachIndexed { i, o ->
                 val sel = o.label in picked[page]
                 Row(
@@ -678,13 +678,13 @@ fun PermissionPanel(r: PermissionReq, directory: String?) {
         Graph.chats.permissions.value = Graph.chats.permissions.value.filterNot { it.id == r.id }
         scope.launch { runCatching { Graph.api.replyPermission(r.id, directory, kind) } }
     }
-    Column(Modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(Oc.round(22.dp)).background(c.surface).border(1.dp, c.border, Oc.round(22.dp)).padding(16.dp)) {
+    Column(Modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(Oc.round(22.dp)).background(c.surface).border(1.dp, c.border, Oc.round(22.dp)).padding(20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Ico(Ic.Shield, tint = c.warn, size = 20.dp); Spacer(Modifier.width(10.dp))
             Txt("Allow ${r.permission}?", size = 16.sp, weight = FontWeight.Medium)
         }
         r.patterns.take(3).forEach { Txt(it, size = 14.sp, family = Oc.mono, maxLines = 2, color = c.textDim, modifier = Modifier.padding(top = 6.dp)) }
-        Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             SmallButton("Allow once", { reply("once") }, filled = true)
             SmallButton("Always", { reply("always") })
             Spacer(Modifier.weight(1f))
@@ -701,7 +701,7 @@ private fun QuestionResult(input: JsonObject?, state: JsonObject?) {
     val answers = state?.obj("metadata")?.arr("answers")?.map { a ->
         ((a as? kotlinx.serialization.json.JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: listOfNotNull((a as? JsonPrimitive)?.contentOrNull)).joinToString(", ")
     }.orEmpty()
-    Column(Modifier.fillMaxWidth().clip(Oc.round(18.dp)).background(c.surface).border(1.dp, c.border, Oc.round(18.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.fillMaxWidth().clip(Oc.round(18.dp)).background(c.surface).border(1.dp, c.border, Oc.round(18.dp)).padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Txt("Question", size = 14.sp, color = c.textDim)
         qs.forEachIndexed { i, q ->
             Txt(q, size = 16.sp, color = c.textDim, lineHeight = 22.sp)
@@ -785,7 +785,7 @@ private fun LimitCard(message: String, sessionId: String) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val next = remember { app.ocmobile.data.Limits.nextFree() }
     var details by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().clip(Oc.round(18.dp)).background(c.surface).border(1.dp, c.border, Oc.round(18.dp)).padding(16.dp)) {
+    Column(Modifier.fillMaxWidth().clip(Oc.round(18.dp)).background(c.surface).border(1.dp, c.border, Oc.round(18.dp)).padding(20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Ico(Ic.Clock, tint = c.accent, size = 20.dp); Spacer(Modifier.width(10.dp))
             Txt("This model's limit is used up for now", size = 15.sp, weight = FontWeight.Medium)
@@ -823,8 +823,8 @@ private fun RememberCard(p: Part) {
     val c = Oc.c
     val answer = Graph.prefs.memoryAnswer(call)
     Column(
-        Modifier.fillMaxWidth().clip(Oc.round(18.dp)).background(c.surface).animateContentSize().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        Modifier.fillMaxWidth().clip(Oc.round(18.dp)).background(c.surface).animateContentSize().padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Ico(Ic.Scroll, tint = if (answer == "y") c.accent else c.textDim, size = 16.dp)
@@ -834,7 +834,7 @@ private fun RememberCard(p: Part) {
             Txt(shelf, size = 12.sp, family = Oc.mono, color = c.textDim)
         }
         Txt(fact, size = 16.sp, color = if (answer == "n") c.textDim else c.text)
-        if (answer == null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+        if (answer == null) Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(top = 4.dp)) {
             SmallButton("Remember", {
                 val safe = shelf.lowercase().replace(Regex("[^a-z0-9а-яё]+"), "-").trim('-').ifBlank { "notes" }
                 app.ocmobile.data.Memory.addFact(java.io.File(app.ocmobile.data.Memory.dir(), "$safe.md"), fact)

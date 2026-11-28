@@ -5,25 +5,29 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 /**
- * Russian and English. The app is written in English; in Russian every text shown through [t] is
- * looked up in i18n/ru.tsv (English, tab, Russian), and phrases with numbers or names in them go
- * through the patterns below. A text without a translation stays English. The computer has the same.
+ * English, Spanish and Russian. The app is written in English; texts shown through [t] are looked
+ * up in i18n/es.tsv or i18n/ru.tsv (English, tab, translation), and phrases with numbers or names
+ * go through the patterns below. A text without a translation stays English.
  */
 object I18n {
-    /** "system", "en" or "ru". Changing it repaints every text at once. */
+    /** "system", "en", "es" or "ru". Changing it repaints every text at once. */
     var lang by mutableStateOf("system")
 
     val ru: Boolean get() = lang == "ru" || (lang == "system" && java.util.Locale.getDefault().language == "ru")
+    val es: Boolean get() = lang == "es" || (lang == "system" && java.util.Locale.getDefault().language == "es")
 
-    private val dict: Map<String, String> by lazy {
-        runCatching { open().bufferedReader().readLines() }.getOrDefault(emptyList()).mapNotNull { l ->
-            val i = l.indexOf('\t'); if (i <= 0) null else l.substring(0, i) to l.substring(i + 1)
-        }.toMap()
-    }
+    private fun load(name: String): Map<String, String> = runCatching {
+        open(name).bufferedReader().readLines()
+    }.getOrDefault(emptyList()).mapNotNull { l ->
+        val i = l.indexOf('\t'); if (i <= 0) null else l.substring(0, i) to l.substring(i + 1)
+    }.toMap()
 
-    private fun open(): java.io.InputStream = app.ocmobile.Graph.app.assets.open("i18n/ru.tsv")
+    private val dictRu: Map<String, String> by lazy { load("i18n/ru.tsv") }
+    private val dictEs: Map<String, String> by lazy { load("i18n/es.tsv") }
 
-    private val patterns = listOf(
+    private fun open(name: String): java.io.InputStream = app.ocmobile.Graph.app.assets.open(name)
+
+    private val patternsRu = listOf(
         "Read (.+)" to "Прочитал $1", "Edited (.+)" to "Изменил $1", "Wrote (.+)" to "Записал $1",
         "Searched for (.+)" to "Искал $1", "Opened (.+)" to "Открыл $1", "Frees up in (.+)" to "Освободится через $1",
         "Imported (\\d+) notes into memory" to "В память добавлено заметок: $1", "Saved to (.+)" to "Сохранено в $1",
@@ -48,17 +52,33 @@ object I18n {
         "Today (.+)" to "Сегодня $1", "14 days (.+)" to "За 14 дней $1", "Last 14 days (.+)" to "За 14 дней $1",
     ).map { (a, b) -> Regex("^$a$") to b }
 
+    private val patternsEs = listOf(
+        "Read (.+)" to "Leído $1", "Edited (.+)" to "Editado $1", "Wrote (.+)" to "Escrito $1",
+        "Searched for (.+)" to "Buscado $1", "Opened (.+)" to "Abierto $1", "Saved to (.+)" to "Guardado en $1",
+        "Updated to v(.+)" to "Actualizado a v$1", "(v\\S+) is out" to "Ya está $1",
+        "(\\d+) helpers?" to "Ayudantes: $1", "(\\d+) facts on (\\d+) shelves" to "$1 datos en $2 estanterías",
+        "(\\d+) min" to "$1 min", "(\\d+) hr (\\d+) min" to "$1 h $2 min",
+        "Working on (\\d+) chats?" to "Trabajando en $1 chats", "Go on with (.+)" to "Continuar con $1",
+        "Version (.+)" to "Versión $1", "OpenCode (\\S+) is kept" to "Se conserva OpenCode $1",
+        "OpenCode updated to (.+)" to "OpenCode actualizado a $1",
+    ).map { (a, b) -> Regex("^$a$") to b }
+
     private val cache = object : LinkedHashMap<String, String>(256, 0.75f, true) {
         override fun removeEldestEntry(e: MutableMap.MutableEntry<String, String>) = size > 3000
     }
 
-    /** [s] in the chosen language. */
+    /** [s] in the chosen language; the cache key includes the language so switches repaint at once. */
     fun t(s: String): String {
-        if (!ru || s.length < 2) return s
+        if (s.length < 2 || !(ru || es)) return s
+        val key = lang + "|" + s
+        synchronized(cache) { cache[key]?.let { return it } }
+        val dict = if (ru) dictRu else dictEs
+        val patterns = if (ru) patternsRu else patternsEs
         dict[s]?.let { return it }
-        synchronized(cache) { cache[s]?.let { return it } }
-        val out = patterns.firstNotNullOfOrNull { (re, to) -> re.find(s)?.let { m -> re.replace(s, to).takeIf { m.value.isNotEmpty() } } } ?: s
-        synchronized(cache) { cache[s] = out }
-        return out
+        val translated = patterns.firstNotNullOfOrNull { (re, to) ->
+            re.find(s)?.let { m -> re.replace(s, to).takeIf { m.value.isNotEmpty() } }
+        } ?: s
+        synchronized(cache) { cache[key] = translated }
+        return translated
     }
 }

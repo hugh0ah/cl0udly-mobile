@@ -114,7 +114,7 @@ private fun UsageHero(snap: app.ocmobile.data.UsageSnapshot) {
                 }
             }
             Spacer(Modifier.width(18.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 wins.forEach { (name, w, a) ->
                     Row(verticalAlignment = Alignment.Top) {
                         Box(Modifier.padding(top = 6.dp).size(8.dp).clip(Oc.round(4.dp)).background(tint(w, a)))
@@ -168,7 +168,7 @@ fun UsageScreen(nav: Nav) {
 
     Column(Modifier.fillMaxSize().screenBackdrop("UsageScreen1")) {
         TopBar("Usage", left = { IconBtn(Ic.Back, { nav.pop() }) }, right = { IconBtn(Ic.Info, { info = true }) })
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             UsageHero(snap)
             SectionLabel("Last 14 days", Modifier.padding(bottom = 0.dp))
             DailyBars(snap.daily)
@@ -196,14 +196,14 @@ fun UsageScreen(nav: Nav) {
                     }
                 }
             }
-            Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 SmallButton("Edit limits", { edit = true })
                 SmallButton(if (refreshing) "Refreshing…" else "Refresh", { scope.launch { Graph.usage.backfill() } })
                 if (refreshing) Spinner(18.dp, stroke = 2.dp)
             }
             Txt(
                 "Tracked from ${app.ocmobile.ui.components.Fmt.count(snap.tracked.toLong(), "reply", "replies")} on this device. Totals for the last 30 days: ${money(snap.totalMonth)}.",
-                size = 14.sp, color = c.textDim, modifier = Modifier.padding(horizontal = 20.dp), lineHeight = 20.sp,
+                size = 14.sp, color = c.textDim, modifier = Modifier.padding(horizontal = 24.dp), lineHeight = 20.sp,
             )
         }
     }
@@ -230,7 +230,7 @@ private fun EditLimitsDialog(onDone: () -> Unit) {
         a.toDoubleOrNull()?.let { p.limit5h = it }; w.toDoubleOrNull()?.let { p.limitWeek = it }; m.toDoubleOrNull()?.let { p.limitMonth = it }
         p.limitProviders = prov; Graph.usage.recompute(); onDone()
     }) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Txt("5 hours", size = 14.sp, color = Oc.c.textDim); OcTextField(a, { a = it }, keyboardType = KeyboardType.Decimal)
             Txt("7 days", size = 14.sp, color = Oc.c.textDim); OcTextField(w, { w = it }, keyboardType = KeyboardType.Decimal)
             Txt("30 days", size = 14.sp, color = Oc.c.textDim); OcTextField(m, { m = it }, keyboardType = KeyboardType.Decimal)
