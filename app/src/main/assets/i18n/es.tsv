@@ -686,3 +686,160 @@ Installing…	Instalando…
 Downloading…	Descargando…
 Empty uses $SHELL.	Vacío usa $SHELL.
 Press start	Pulsa start
+OpenCode on it will work from this phone: chats, code and files.	OpenRemote funcionará desde este teléfono: chats, código y archivos.
+No internet. Replies go on when it's back.	Sin internet. Las respuestas continúan cuando vuelva.
+Reconnecting…	Reconectando…
+Starting local server…	Iniciando el servidor local…
+Server crashed — tap to restart	El servidor falló: toca para reiniciarlo
+This phone can't run OpenCode — tap to connect a computer	Este teléfono no puede ejecutar OpenCode: toca para conectar un ordenador
+Server stopped — tap to start	Servidor detenido: toca para iniciarlo
+Undo	Deshacer
+The server stopped while OpenCode was working, so it didn't finish. Continue from where it stopped?	El servidor se detuvo mientras OpenCode trabajaba y no terminó. ¿Continuar desde donde lo dejó?
++$added	+$added
+−$removed	−$removed
+$number	$number
+%d:%02d	%d:%02d
+%-8s	%-8s
+$ usage --limits	$ usage --limits
+$ context	$ context
+Higher effort means more thorough responses, but takes longer and uses your limits faster.	Más esfuerzo da respuestas más completas, pero tarda más y agota antes tus límites.
+No connected providers yet. Connect one in Settings → Providers.	Aún no hay proveedores conectados. Conecta uno en Ajustes → Proveedores.
+Free models share one daily limit per network. Connect more providers in Settings → Providers.	Los modelos gratuitos comparten un límite diario por red. Conecta más proveedores en Ajustes → Proveedores.
+Opening…	Abriendo…
+Copy all	Copiar todo
+The app can't show this kind of file.	La app no puede mostrar este tipo de archivo.
+This helper is gone.	Este ayudante ya no está.
+Task	Tarea
+What it does	Qué hace
+No connected providers yet.	Aún no hay proveedores conectados.
+Opening the installer…	Abriendo el instalador…
+Updated to v$now	Actualizado a v$now
+One file with everything: chats, sign-ins, memory, skills, projects, GitHub and your settings. Restore it on another phone or after reinstalling.	Un archivo con todo: chats, accesos, memoria, habilidades, proyectos, GitHub y tus ajustes. Restáuralo en otro teléfono o tras reinstalar.
+Keep it private: it holds your sign-ins.	Mantenlo privado: contiene tus accesos.
+Restored. Restarting…	Restaurado. Reiniciando…
+Chats, memory, skills and settings from the file replace the ones here. The app restarts when it is done.	Los chats, la memoria, las habilidades y los ajustes del archivo reemplazan los de aquí. La app se reinicia al terminar.
+Editing message — session rewinds to it	Editando el mensaje: la sesión retrocede hasta él
+No file changes in this session yet.	Todavía no hay cambios de archivos en esta sesión.
+Kept	Conservado
+Undone — the file is back as it was	Deshecho: el archivo volvió a su estado anterior
+The file goes back to how it was before the agent changed it in this chat. The agent won't know unless you tell it.	El archivo vuelve a como estaba antes de que el agente lo cambiara en este chat. El agente no lo sabrá unless se lo digas.
+The built-in free models are capped by OpenCode's server. The reset is not always applied, so waiting may not help. Switch to another free model below.	Los modelos gratuitos integrados tienen un tope en el servidor de OpenCode. El reinicio no siempre se aplica, así que esperar puede no ayudar. Cambia a otro modelo gratuito abajo.
+Next attempt in 	Próximo intento en 
+Devices	Dispositivos
+Sessions	Sesiones
+Offline	Sin conexión
+  •  Remote control	  •  Control remoto
+Control OpenCode on your computer. On it, run `opencode pair --remote`, then scan the QR code it prints:	Controla OpenCode en tu ordenador. Ejecuta `opencode pair --remote` allí y escanea el QR que muestra:
+Or paste the pairing link:	O pega el enlace de emparejamiento:
+Or enter it by hand:	O introdúcelo a mano:
+Enter this code on GitHub	Introduce este código en GitHub
+GitHub opened in your browser. Paste or type the code there and approve. This screen continues by itself.	GitHub se abrió en tu navegador. Pega o escribe el código allí y aprueba. Esta pantalla continúa sola.
+Free access depends on your Copilot plan; GitHub has a free one.	El acceso gratuito depende de tu plan de Copilot; GitHub tiene uno gratuito.
+or paste the key here	o pega la clave aquí
+Connecting…	Conectando…
+No sessions yet	Todavía no hay sesiones
+OpenCode on this phone	OpenCode en este teléfono
+You — $msg	Tú — $msg
+$helpers	$helpers
+$score	$score
+level $level  ·  best $best	nivel $level  ·  mejor $best
+best $best	mejor $best
+$him	él
+$you	tú
+rally $rally	rally $rally
+$total	$total
+Not loaded into every chat — OpenCode opens a note when the project comes up.	No se carga en cada chat: OpenCode abre una nota cuando surge el proyecto.
+Goes to the inbox; OpenCode files it onto the right shelf in your next chat.	Va a la bandeja de entrada; OpenCode lo archiva en la estantería adecuada en tu próximo chat.
+All shelves are deleted. This cannot be undone.	Se borran todas las estanterías. Esto no se puede deshacer.
+No facts on this shelf yet.	Todavía no hay datos en esta estantería.
+YOU · 	TÚ · 
+OPENCODE · 	OPENCODE · 
+Permission needed	Permiso necesario
+Something else	Otro
+Question	Pregunta
+Applied to every session you start. Auto-edit lets the agent change files but asks before shell commands and web access.	Se aplica a cada sesión que inicies. Auto-edit permite al agente cambiar archivos pero pregunta antes de comandos de terminal y acceso web.
+Custom agents can be added in the config (agent section) or as markdown files in ~/.config/opencode/agent inside the container.	Los agentes personalizados se añaden en la configuración (sección agent) o como archivos markdown en ~/.config/opencode/agent dentro del contenedor.
+	Android 12+ puede matar procesos hijos en segundo plano. Si el servidor muere con la pantalla apagada, ejecuta una vez desde un ordenador:
+Ubuntu, OpenCode and all projects under /root will be deleted. Sessions history is lost too.	Se borrarán Ubuntu, OpenCode y todos los proyectos bajo /root. También se pierde el historial de sesiones.
+Everything OpenCode supports in opencode.json: models, agents, MCP, permissions, formatters, instructions, keybinds. Changes are merged and applied at once.	Todo lo que OpenCode admite en opencode.json: modelos, agentes, MCP, permisos, formateadores, instrucciones y atajos. Los cambios se fusionan y aplican a la vez.
+What should we call you?	¿Cómo te llamamos?
+What personal preferences should OpenCode consider in responses?	¿Qué preferencias personales debe tener en cuenta OpenCode en sus respuestas?
+Saved as global AGENTS.md — applies to every project.	Guardado como AGENTS.md global: se aplica a cada proyecto.
+Unofficial client. Bundles proot and libtalloc from the Termux packages (GPL-2.0 / LGPL-3.0) and downloads Ubuntu Base 24.04 and OpenCode (MIT) on first run.	Cliente no oficial. Incluye proot y libtalloc de los paquetes Termux (GPL-2.0 / LGPL-3.0) y descarga Ubuntu Base 24.04 y OpenCode (MIT) en el primer arranque.
+Start chatting right away	Empieza a chatear ahora mismo
+What should it call you?	¿Cómo debe llamarte?
+Let OpenCode use this phone	Permite que OpenCode use este teléfono
+Reminders, alarms, clipboard, camera, Downloads	Recordatorios, alarmas, portapapeles, cámara, Descargas
+On	Activado
+Almost there — it opens as soon as setup finishes.	Casi listo: se abre en cuanto termine la configuración.
+Ran 2 commands, edited 	Ejecutó 2 comandos, editó 
+app.py	app.py
+$ python app.py	$ python app.py
+→ Scan QR code	Dispositivos remotos → Añadir dispositivo
+Theme	Tema
+Icon on your home screen	Icono en tu pantalla de inicio
+welcome to my dev environment!	¡Entra!
+Google doesn't allow signing in inside apps, so this one takes a short detour.	Google no permite iniciar sesión dentro de apps, así que aquí hacemos un pequeño desvío.
+Waiting for the key in your clipboard…	Esperando la clave en tu portapapeles…
+Connecting Zen and Go…	Conectando Zen y Go…
+One account, one key — it unlocks both plans. You pay OpenCode directly; the key stays on this phone.	Una cuenta, una clave: desbloquea ambos planes. Pagas directamente a OpenCode; la clave se queda en este teléfono.
+Sign in with	Iniciar sesión con
+I already have an API key	Ya tengo una clave API
+Find it in the OpenCode console under API Keys. It starts with “sk-”.	Encuéntrala en la consola de OpenCode, en Claves API. Empieza por «sk-».
+sk-…	sk-…
+Paste	Pegar
+That doesn't look like an OpenCode key.	Eso no parece una clave de OpenCode.
+Open the console	Abrir la consola
+Your OpenCode key is saved on this phone.	Tu clave de OpenCode se guarda en este teléfono.
+Zen	Zen
+Usage limits for Go show up in the circle at the top of a chat.	Los límites de uso de Go aparecen en el círculo de arriba del chat.
+OpenCode runs on this phone, so it can also act on it: remind you, set an alarm, read or fill the clipboard, take a photo, find where you are, put files into Downloads and show the sites it builds.	OpenCode corre en este teléfono, así que también puede actuar sobre él: recordártelo, poner una alarma, leer o llenar el portapapeles, hacer una foto, saber dónde estás, guardar archivos en Descargas y mostrar los sitios que crea.
+Camera, alarm, clipboard and links work while the app is open: Android doesn't let apps do that from the background.	Prueba: «recuérdame estirar en 20 minutos», «haz una foto de la pizarra y conviértela en notas», «guarda el informe en Descargas».
+Active	Activo
+Disconnect	Desconectar
+Its key or sign-in is removed from the phone, and its models leave the model list. Chats stay.	Su clave o acceso se elimina del teléfono y sus modelos salen de la lista. Los chats se conservan.
+Get a key at opencode.ai/console (Go and Zen use the same console).	Consigue una clave en opencode.ai/console (Go y Zen usan la misma consola).
+Search chats and memory	Buscar chats y memoria
+%02d:%02d · %s	%02d:%02d · %s
+Sign in for more	Inicia sesión para ver más
+Free models share a limit per internet connection. Sign in with GitHub or Google for a free allowance of your own.	Los modelos gratuitos comparten un límite por conexión. Inicia sesión con GitHub o Google para tener tu propia cuota gratuita.
+Want more models?	¿Quieres más modelos?
+Connect OpenCode Go, Zen or any other provider to unlock stronger models.	Conecta OpenCode Go, Zen u otro proveedor para usar modelos más potentes.
+Start with Model: the rest can wait.	Empieza por Modelo: lo demás puede esperar.
+What did you do, and what went wrong?	¿Qué hiciste y qué salió mal?
+Attach server log	Adjuntar registro del servidor
+Last lines, passwords and keys removed	Últimas líneas, contraseñas y claves eliminadas
+You'll see everything on GitHub before you send it. Needs a GitHub account.	Verás todo en GitHub antes de enviarlo. Necesitas una cuenta de GitHub.
+Tap a voice to hear it.	Toca una voz para escucharla.
+No voices for this language. Install them in Android settings → Text-to-speech.	No hay voces para este idioma. Instálalas en Ajustes de Android → Texto a voz.
+Sections	Secciones
+Settings stay reachable from the cloud button on top even with the section hidden.	Los ajustes siguen accesibles desde el botón de la nube arriba aunque la sección esté oculta.
+Skills teach OpenCode how to do a job your way. It loads one when the task fits, or when you type /name in the chat.	Las habilidades enseñan a OpenCode a hacer un trabajo a tu manera. Carga una cuando la tarea encaja o cuando escribes /name en el chat.
+No skills yet. Make one above, or import the ones you use in Claude or ChatGPT.	Aún no hay habilidades. Crea una arriba o importa las que usas en Claude o ChatGPT.
+Search skills	Buscar habilidades
+/$name	/$name
+ChatGPT: open your GPT → Edit → Configure and copy Instructions. Claude: copy a project's instructions. They become a skill you can call with /name.	ChatGPT: abre tu GPT → Editar → Configurar y copia las Instrucciones. Claude: copia las instrucciones de un proyecto. Se convierten en una habilidad que llamas con /name.
+The skill folder and its files will be removed.	Se eliminarán la carpeta de la habilidad y sus archivos.
+No paid usage yet	Todavía no hay uso de pago
+Once the agent answers, each model's cost shows up here.	Cuando el agente responde, el coste de cada modelo aparece aquí.
+OpenCode has no public API for the remaining Go allowance, so the app adds up the cost of every reply that passed through this phone's server 	OpenCode no tiene API pública para el saldo restante de Go, así que la app suma el coste de cada respuesta que pasó por el servidor de este teléfono 
+Providers counted (comma separated, empty = all)	Proveedores contados (separados por comas, vacío = todos)
+Preview $label	Vista previa de $label
+OpenCode	OpenCode
+TEXFI / OPENCODE	TEXFI / OPENCODE
+OC	OC
+GitHub sign-in is for the server on this phone. On a computer, sign in there with gh auth login.	El acceso con GitHub es para el servidor de este teléfono. En un ordenador, inicia sesión allí con gh auth login.
+Just ask in a chat: \	Pídelo en un chat: \
+Connect GitHub	Conectar GitHub
+Sign in once. Then OpenCode can clone your repositories, edit them, commit, push and open pull requests — as you, with no co-authors.	Inicia sesión una vez. Entonces OpenCode podrá clonar tus repositorios, editarlos, confirmar, subir y abrir pull requests como tú, sin coautores.
+Installs git and the GitHub CLI in Ubuntu, about 30 MB.	Instala git y la CLI de GitHub en Ubuntu, unos 30 MB.
+OpenCode account	Cuenta de OpenCode
+Other providers	Otros proveedores
+No messages here yet…	Todavía no hay mensajes aquí…
+Send a message or tap a greeting below.	Envía un mensaje o toca un saludo abajo.
+Pick a card or just type below.	Elige una tarjeta o escribe abajo.
+Android 12+ may kill background child processes. If the server dies when the screen is off, run once from a computer:\n	Android 12+ puede matar procesos hijos en segundo plano. Si el servidor muere con la pantalla apagada, ejecuta una vez desde un ordenador:\n
+Allow	Permitir
+Remote devices → Add device\n→ Scan QR code	Dispositivos remotos → Añadir dispositivo\n→ Escanear QR
+Come on in —\nwelcome to my dev environment!	¡Entra!\nBienvenido a mi entorno de desarrollo
+Try: “remind me in 20 minutes to stretch”, “take a photo of the board and turn it into notes”, “save the report to Downloads”.\n\nCamera, alarm, clipboard and links work while the app is open: Android doesn't let apps do that from the background.	Prueba: «recuérdame estirar en 20 minutos», «haz una foto de la pizarra y conviértela en notas», «guarda el informe en Descargas».\n\nCámara, alarma, portapapeles y enlaces funcionan con la app abierta: Android no lo permite en segundo plano.

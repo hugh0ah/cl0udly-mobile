@@ -535,7 +535,7 @@ private fun AddSheet(
                     }
                 }
                 "agent" -> agents.forEach { a ->
-                    PickRow(a.name.replaceFirstChar { it.uppercase() }, { prefs.agent = a.name; page = "main" }, selected = prefs.agent == a.name, subtitle = a.description)
+                    PickRow(a.name.replaceFirstChar { it.uppercase() }, { prefs.agent = a.key; page = "main" }, selected = prefs.agent == a.key, subtitle = a.description)
                 }
                 else -> if (sheet) {
                     // leaving for another screen: the sheet slides away first, then the screen opens

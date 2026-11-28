@@ -48,6 +48,15 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
 
     private fun saveBusy() { prefs.busyIds = statuses.value.filterValues { it != "idle" }.keys.joinToString(",") }
 
+    /** Vibration with a minSdk-26 fallback (createPredefined needs API 29). */
+    private fun haptic(effect: Int) = runCatching {
+        val v = Graph.app.getSystemService(android.os.Vibrator::class.java) ?: return@runCatching
+        if (android.os.Build.VERSION.SDK_INT >= 29)
+            v.vibrate(android.os.VibrationEffect.createPredefined(effect))
+        else
+            v.vibrate(android.os.VibrationEffect.createOneShot(80, android.os.VibrationEffect.DEFAULT_AMPLITUDE))
+    }
+
     fun dismissInterrupted(id: String) {
         interrupted.update { it - id }
         prefs.interruptedIds = interrupted.value.joinToString(",")
@@ -110,7 +119,10 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     fun forget(id: String) { chats.remove(id) }
 
     /** v2 fallback: if a delta was missed or SSE dropped, reload the authoritative message list. */
-    private fun syncChat(id: String) { Graph.scope.launch { runCatching { chat(id).load() } } }
+    private fun syncChat(id: String) {
+        // Give the server a moment to persist the final message before replacing local state.
+        Graph.scope.launch { delay(400); runCatching { chat(id).load() } }
+    }
 
     suspend fun refreshSessions() {
         try {
@@ -294,9 +306,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
                 if (foreground) {
                     Sounds.play(Sounds.S.Error)
                     // a double knock for a failed reply, unlike the single tick of a finished one
-                    if (prefs.haptics) runCatching {
-                        Graph.app.getSystemService(android.os.Vibrator::class.java)?.vibrate(android.os.VibrationEffect.createPredefined(android.os.VibrationEffect.EFFECT_DOUBLE_CLICK))
-                    }
+                    if (prefs.haptics) haptic(android.os.VibrationEffect.EFFECT_DOUBLE_CLICK)
                 }
                 app.ocmobile.ui.components.MascotSignals.outcome = app.ocmobile.ui.components.Outcome(ok = false, sessionId = p.str("sessionID"))
             }
@@ -370,6 +380,8 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             ruled[sessionId] = ruleKey
         }
         val localId = if (keepParts.isEmpty()) chat(sessionId).addLocalUser(text, atts) else null
+        // Show the assistant bubble immediately, before the first SSE delta arrives.
+        val streamId = chat(sessionId).addLocalAssistant()
         val text = expandSlash(text)
         // fresh memory goes into the instructions before the request (the agent may have changed it in the last reply)
         if (prefs.memoryEnabled && !Graph.devices.isRemote) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Memory.sync() }
@@ -401,6 +413,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             }
         } catch (e: Exception) {
             localId?.let { chat(sessionId).dropLocal(it) }
+            chat(sessionId).dropLocal(streamId)
             throw e
         }
     }
@@ -468,10 +481,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         val ctx = Graph.app
         if (foreground) {
             Sounds.play(Sounds.S.Done)
-            if (prefs.haptics) runCatching {
-                val v = ctx.getSystemService(android.os.Vibrator::class.java)
-                v?.vibrate(android.os.VibrationEffect.createPredefined(android.os.VibrationEffect.EFFECT_TICK))
-            }
+            if (prefs.haptics) haptic(android.os.VibrationEffect.EFFECT_TICK)
             return
         }
         Graph.scope.launch {

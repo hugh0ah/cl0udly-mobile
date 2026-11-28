@@ -29,12 +29,16 @@ class Catalog(private val api: OpenCodeApi, private val prefs: Prefs, private va
             defaults = r.default
             loaded.value = true
         }
-        runCatching { agents.value = api.agents().filter { !it.hidden && it.mode != "subagent" } }
+        // Show every visible agent the PC exposes (build, plan, Wheels, Orquestador,
+        // subagents too) — mode is a capability, not a reason to hide an agent.
+        runCatching { agents.value = visibleAgents(api.agents()) }
         runCatching { commands.value = api.commands().sortedWith(compareBy({ if (it.source == "skill") 0 else 1 }, { it.name })) }
         ensureSelection()
     }
 
     private fun rank(id: String) = when (id) { "opencode-go" -> 0; "opencode" -> 1; "anthropic" -> 2; "openai" -> 3; else -> 5 }
+
+
 
     fun model(providerId: String, modelId: String): ModelInfo? =
         providers.value.firstOrNull { it.id == providerId }?.models?.get(modelId)
@@ -67,3 +71,6 @@ class Catalog(private val api: OpenCodeApi, private val prefs: Prefs, private va
         return m?.name?.takeIf { it.isNotBlank() } ?: prefs.modelId.ifBlank { "Select model" }
     }
 }
+
+/** Pure and testable: every visible agent is selectable, whatever its mode. */
+internal fun visibleAgents(list: List<AgentInfo>): List<AgentInfo> = list.filter { !it.hidden }

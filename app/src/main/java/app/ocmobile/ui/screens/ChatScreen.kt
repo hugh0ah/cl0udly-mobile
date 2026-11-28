@@ -388,12 +388,14 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                 androidx.compose.animation.AnimatedContent(myQuestion?.id ?: myPerm?.id, label = "ask", transitionSpec = {
                     (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(140)) + androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(160)) { it / 4 }) togetherWith
                         androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(90))
-                }) { _ ->
-                    if (myQuestion != null) QuestionPanel(myQuestion, chat.directory)
-                    else if (myPerm != null && myPerm.permission == "task") app.ocmobile.ui.components.TaskPermissionPanel(myPerm, chat.directory)
-                    else if (myPerm != null) Column {
-                        if (myPerm.sessionID != id) Txt("${app.ocmobile.data.Team.display(allS[myPerm.sessionID]?.agent)} asks", Modifier.padding(start = 24.dp, bottom = 6.dp), size = 13.sp, color = Oc.c.accent)
-                        PermissionPanel(myPerm, chat.directory)
+                }) { target ->
+                    val q = myQuestion?.takeIf { target == it.id }
+                    val p = myPerm?.takeIf { target == it.id }
+                    if (q != null) QuestionPanel(q, chat.directory)
+                    else if (p != null && p.permission == "task") app.ocmobile.ui.components.TaskPermissionPanel(p, chat.directory)
+                    else if (p != null) Column {
+                        if (p.sessionID != id) Txt("${app.ocmobile.data.Team.display(allS[p.sessionID]?.agent)} asks", Modifier.padding(start = 24.dp, bottom = 6.dp), size = 13.sp, color = Oc.c.accent)
+                        PermissionPanel(p, chat.directory)
                     }
                 }
             } else Box(Modifier.navigationBarsPadding()) {

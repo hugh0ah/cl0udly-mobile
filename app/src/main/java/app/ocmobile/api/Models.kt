@@ -172,7 +172,11 @@ data class AgentInfo(
     val mode: String = "primary",
     val native: Boolean = false,
     val hidden: Boolean = false,
-)
+    /** v2 sends the API id separately from the display name (Build → `build`). */
+    val id: String = "",
+) {
+    val key get() = id.ifBlank { name }
+}
 
 @Serializable
 data class NamedItem(

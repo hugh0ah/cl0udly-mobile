@@ -43,6 +43,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -399,7 +400,7 @@ private fun Done(onStart: () -> Unit) {
     val ctx = LocalContext.current
     val pop = remember { Animatable(0.4f) }
     LaunchedEffect(Unit) { pop.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow)) }
-    val providers = Graph.catalog.providers.value
+    val providers by Graph.catalog.providers.collectAsState()
     val zen = providers.firstOrNull { it.id == "opencode" }?.models?.size ?: 0
     val go = providers.firstOrNull { it.id == "opencode-go" }?.models?.size ?: 0
     Column(Modifier.fillMaxSize().navigationBarsPadding().padding(horizontal = 22.dp)) {

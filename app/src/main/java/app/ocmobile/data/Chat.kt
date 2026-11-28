@@ -13,7 +13,18 @@ import app.ocmobile.api.arr
 import app.ocmobile.api.obj
 import app.ocmobile.api.str
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
+
+/** Observable-independent accumulator: also used by unit tests to replay captured SSE frames. */
+internal class LiveTextBuffer {
+    private val map = LinkedHashMap<Pair<String, String>, StringBuilder>()
+    fun append(mid: String, partId: String, delta: String) { map.getOrPut(mid to partId) { StringBuilder() }.append(delta) }
+    fun keys(): Set<Pair<String, String>> = map.keys.toSet()
+    fun value(key: Pair<String, String>): String = map[key]?.toString() ?: ""
+    fun take(key: Pair<String, String>): String? = map.remove(key)?.toString()
+    fun clear() = map.clear()
+}
 
 class ChatMessage(val id: String, info: MessageInfo) {
     var info by mutableStateOf(info)
@@ -59,7 +70,22 @@ class Chat(val id: String, private val api: OpenCodeApi) {
         return id
     }
 
-    fun dropLocal(id: String) { messages.removeAll { it.id == id } }
+    /** An empty assistant bubble shown the moment a prompt is sent; replaced by the real message on the first delta. */
+    private val streaming = HashSet<String>()
+
+    fun addLocalAssistant(): String {
+        val id = "zzzz-stream-" + System.nanoTime()
+        val m = ChatMessage(id, MessageInfo(id = id, sessionID = this.id, role = "assistant", time = TimeInfo(created = System.currentTimeMillis())))
+        m.parts.add(Part(JsonObject(mapOf(
+            "id" to JsonPrimitive("$id:text"), "messageID" to JsonPrimitive(id),
+            "type" to JsonPrimitive("text"), "text" to JsonPrimitive(""),
+        ))))
+        insert(m)
+        streaming += id
+        return id
+    }
+
+    fun dropLocal(id: String) { messages.removeAll { it.id == id }; streaming.remove(id) }
 
     /** v2 message ids are random, so order by timestamp instead of by id. */
     fun truncateFrom(messageId: String) {
@@ -71,11 +97,19 @@ class Chat(val id: String, private val api: OpenCodeApi) {
         try {
             val list = api.messages(id, directory, 200)
             val fresh = list.map { m -> ChatMessage(m.info.id, m.info).also { it.parts.addAll(m.parts) } }
-            val locals = messages.filter { it.id.startsWith("zzzz-local-") }
+            // Keep optimistic local messages AND an in-flight stream across an SSE reconnect reload.
+            val preserved = messages.filter { m ->
+                if (fresh.any { it.info.id == m.id }) return@filter false
+                if (m.id in streaming) return@filter true
+                m.id.startsWith("zzzz-local-") && fresh.none { f ->
+                    f.info.isUser && f.parts.firstOrNull()?.text == m.parts.firstOrNull()?.text &&
+                        f.info.time.created >= m.info.time.created - 5000
+                }
+            }
             messages.clear()
             messages.addAll(fresh)
-            // a message we showed right away and the server hasn't returned yet must not blink and vanish
-            locals.forEach { l -> if (fresh.none { it.info.isUser && it.parts.firstOrNull()?.text == l.parts.firstOrNull()?.text && it.id > "" && (it.info.time.created >= l.info.time.created - 5000) }) messages.add(l) }
+            preserved.forEach(::insert)
+            streaming.removeAll { id -> fresh.any { it.info.id == id } }
             initialIds.clear(); initialIds.addAll(fresh.map { it.id })
             live = true
             loadError = null
@@ -87,19 +121,20 @@ class Chat(val id: String, private val api: OpenCodeApi) {
         }
     }
 
-    private val pending = LinkedHashMap<Pair<String, String>, StringBuilder>()
+    private val pending = LiveTextBuffer()
     private var flushQueued = false
     private val frameHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private val flusher = Runnable { flushQueued = false; flushDeltas() }
 
     private fun flushDeltas() {
-        if (pending.isEmpty()) return
-        for ((key, sb) in pending) {
+        val keys = pending.keys()
+        if (keys.isEmpty()) return
+        for (key in keys) {
+            val text = pending.take(key) ?: continue
             val m = find(key.first) ?: continue
             val i = m.parts.indexOfFirst { it.id == key.second }
-            if (i >= 0) m.parts[i] = m.parts[i].withText(m.parts[i].text + sb)
+            if (i >= 0) m.parts[i] = m.parts[i].withText(m.parts[i].text + text)
         }
-        pending.clear()
     }
 
     /**
@@ -108,26 +143,36 @@ class Chat(val id: String, private val api: OpenCodeApi) {
      * per-frame buffer so the reply grows word by word without leaving the chat.
      */
     private fun v2Text(type: String, p: JsonObject) {
-        val mid = p.str("assistantMessageID") ?: return
-        val sid = p.str("sessionID")
+        // v2.4.2 uses these exact spellings; tolerate camel-case variants from other 2.x builds.
+        val mid = p.str("assistantMessageID") ?: p.str("assistantMessageId") ?: p.str("messageID") ?: return
+        val sid = p.str("sessionID") ?: p.str("sessionId") ?: p.obj("session")?.str("id")
         if (sid != null && sid != id) return
         val field = if (type.startsWith("session.reasoning")) "reasoning" else "text"
         val partId = mid + ":" + field
+        fun ensure(): ChatMessage {
+            find(mid)?.let { streaming += mid; return it }
+            // replace the optimistic empty bubble with the real streaming message
+            messages.removeAll { it.id.startsWith("zzzz-stream-") }
+            streaming.removeAll { it.startsWith("zzzz-stream-") }
+            val m = ChatMessage(mid, MessageInfo(id = mid, sessionID = this.id, role = "assistant", time = TimeInfo(created = System.currentTimeMillis())))
+            insert(m)
+            streaming += mid
+            return m
+        }
         when {
             type.endsWith(".started") -> {
-                if (find(mid) == null) insert(ChatMessage(mid, MessageInfo(id = mid, sessionID = this.id, role = "assistant", time = TimeInfo(created = System.currentTimeMillis()))))
-                val m = find(mid) ?: return
+                val m = ensure()
                 m.upsertPart(Part(kotlinx.serialization.json.buildJsonObject {
-                    put("id", kotlinx.serialization.json.JsonPrimitive(partId))
-                    put("messageID", kotlinx.serialization.json.JsonPrimitive(mid))
-                    put("type", kotlinx.serialization.json.JsonPrimitive(field))
-                    put("text", kotlinx.serialization.json.JsonPrimitive(""))
+                    put("id", JsonPrimitive(partId))
+                    put("messageID", JsonPrimitive(mid))
+                    put("type", JsonPrimitive(field))
+                    put("text", JsonPrimitive(""))
                 }))
             }
             type.endsWith(".delta") -> {
-                if (find(mid) == null) insert(ChatMessage(mid, MessageInfo(id = mid, sessionID = this.id, role = "assistant", time = TimeInfo(created = System.currentTimeMillis()))))
+                ensure()
                 val delta = p.str("delta") ?: return
-                pending.getOrPut(mid to partId) { StringBuilder() }.append(delta)
+                pending.append(mid, partId, delta)
                 if (!flushQueued) { flushQueued = true; frameHandler.postDelayed(flusher, 24) }
             }
             type.endsWith(".ended") -> {
@@ -168,7 +213,7 @@ class Chat(val id: String, private val api: OpenCodeApi) {
                 val mid = props.str("messageID") ?: return
                 val pid = props.str("partID") ?: return
                 // Tokens arrive dozens per second: buffer them and apply at most once per frame.
-                pending.getOrPut(mid to pid) { StringBuilder() }.append(props.str("delta") ?: "")
+                pending.append(mid, pid, props.str("delta") ?: "")
                 if (!flushQueued) { flushQueued = true; frameHandler.postDelayed(flusher, 24) }
             }
             "message.part.removed" -> {

@@ -190,7 +190,7 @@ fun UserBubble(m: ChatMessage, onImage: (String) -> Unit, onSelect: () -> Unit, 
                     app.ocmobile.ui.components.FloatItem("Select text", Ic.TextSelect, act = onSelect),
                     app.ocmobile.ui.components.FloatItem("Edit", Ic.Edit, act = onEdit),
                 ),
-                header = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(m.info.time.created)),
+                header = java.text.SimpleDateFormat("HH:mm", java.util.Locale.forLanguageTag(androidx.compose.ui.text.intl.Locale.current.language)).format(java.util.Date(m.info.time.created)),
                 alignEnd = true,
             )
         }

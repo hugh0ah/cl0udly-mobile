@@ -47,7 +47,7 @@ Skills are folders in $DIR, one per skill, each with a SKILL.md:
 
     /** name, description and body from SKILL.md. Without a header, everything is the body. */
     fun parse(text: String): Triple<String?, String?, String> {
-        val t = text.replace("\r\n", "\n").trimStart('﻿')
+        val t = text.replace("\r\n", "\n").trimStart('\uFEFF')
         if (!t.startsWith("---\n")) return Triple(null, null, t.trim())
         val end = t.indexOf("\n---", 4).takeIf { it > 0 } ?: return Triple(null, null, t.trim())
         val head = t.substring(4, end)

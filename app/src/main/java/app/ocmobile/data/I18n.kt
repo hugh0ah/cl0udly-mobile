@@ -61,6 +61,19 @@ object I18n {
         "Working on (\\d+) chats?" to "Trabajando en $1 chats", "Go on with (.+)" to "Continuar con $1",
         "Version (.+)" to "Versión $1", "OpenCode (\\S+) is kept" to "Se conserva OpenCode $1",
         "OpenCode updated to (.+)" to "OpenCode actualizado a $1",
+        "Reconnecting to (.+)" to "Reconectando con $1", "Downloading… (\\d+)%" to "Descargando… $1%",
+        "Show all (\\d+) lines" to "Mostrar las $1 líneas", "(\\d+) lines" to "$1 líneas",
+        "Can't open (.+)" to "No se puede abrir $1", "(\\d+) pages" to "$1 páginas",
+        "OpenCode is (.+)…" to "OpenCode está $1…", "(v\\S+) is out" to "Ya está $1",
+        "Opening the installer…" to "Abriendo el instalador…", "Next attempt in (.+)" to "Próximo intento en $1",
+        "Allow (.+)\\?" to "¿Permitir $1?", "Ask (.+) for help\\?" to "¿Pedir ayuda a $1?",
+        "Sign in with (.+) in your browser" to "Inicia sesión con $1 en tu navegador", "(.+) connected" to "$1 conectado",
+        "Open (.+) again" to "Abrir $1 de nuevo", "Today (.+)" to "Hoy $1", "14 days (.+)" to "14 días $1",
+        "This PDF can't be opened: (.+)" to "Este PDF no se puede abrir: $1",
+        "Petted (\\d+) (.+)" to "Acariciado $1 $2", "1. Sign in on (.+)" to "1. Inicia sesión en $1",
+        "Ubuntu 24\\.04 \\(proot\\) · 127\\.0\\.0\\.1:(\\d+)" to "Ubuntu 24.04 (proot) · 127.0.0.1:$1",
+        "best (\\d+)  ·  (.+)" to "mejor $1 · $2", "(\\d+) pages" to "$1 páginas",
+        "Edited (.+) · \\+(\\d+) −(\\d+)" to "Editado $1 · +$2 −$3",
     ).map { (a, b) -> Regex("^$a$") to b }
 
     private val cache = object : LinkedHashMap<String, String>(256, 0.75f, true) {

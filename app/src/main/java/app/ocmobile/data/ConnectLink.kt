@@ -1,6 +1,5 @@
 package app.ocmobile.data
 
-import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -10,6 +9,8 @@ import app.ocmobile.api.str
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import java.net.URI
+import java.net.URLDecoder
 
 /**
  * Connecting to an OpenCode server by QR code or deep link.
@@ -40,15 +41,31 @@ object ConnectLink {
 
     private val codePattern = Regex("^[A-Za-z0-9_-]+$")
 
+    /** Parsed with java.net.URI so the same code runs on Android and in JVM unit tests. */
+    private data class Parts(val scheme: String?, val host: String?, val authority: String?, val path: String?, val query: Map<String, String>)
+
+    private fun parts(raw: String): Parts? {
+        val u = runCatching { URI(raw) }.getOrNull() ?: return null
+        val q = HashMap<String, String>()
+        u.rawQuery?.split('&')?.forEach { part ->
+            if (part.isBlank()) return@forEach
+            val i = part.indexOf('=')
+            val k = runCatching { URLDecoder.decode(if (i < 0) part else part.substring(0, i), "UTF-8") }.getOrDefault(part)
+            val v = if (i < 0) "" else runCatching { URLDecoder.decode(part.substring(i + 1), "UTF-8") }.getOrDefault(part.substring(i + 1))
+            q[k] = v
+        }
+        return Parts(u.scheme?.lowercase(), u.host, u.authority, u.rawPath, q)
+    }
+
     fun parse(raw: String): Offer? = runCatching {
         val trimmed = raw.trim()
         if (trimmed.isEmpty()) return null
         if (trimmed.startsWith("{")) return parseJson(trimmed)
-        val u = Uri.parse(trimmed)
-        when (u.scheme?.lowercase()) {
+        val u = parts(trimmed) ?: return null
+        when (u.scheme) {
             "opencodepair" -> parsePairLink(u)
             "cl0udly" -> parseLegacyLink(u)
-            "http", "https" -> parseConnectLink(trimmed)
+            "http", "https" -> parseConnectLink(u)
             else -> null
         }
     }.getOrNull()
@@ -77,9 +94,9 @@ object ConnectLink {
     private fun isLoopback(u: String) = listOf("127.0.0.1", "localhost", "0.0.0.0", "::1").any { u.contains(it, true) }
 
     /** `opencodepair://remote?...` — one URI for every pairing variant. */
-    private fun parsePairLink(u: Uri): Offer? {
+    private fun parsePairLink(u: Parts): Offer? {
         if (!u.host.equals("remote", true)) return null
-        fun param(vararg names: String) = names.firstNotNullOfOrNull { u.getQueryParameter(it)?.takeIf { v -> v.isNotBlank() } }
+        fun param(vararg names: String) = names.firstNotNullOfOrNull { u.query[it]?.takeIf { v -> v.isNotBlank() } }
         val code = param("code", "c")?.takeIf { codePattern.matches(it) }
         val urls = parseUrls(param("urls", "url", "u"))
         val host = param("host", "h")
@@ -112,27 +129,31 @@ object ConnectLink {
                 raw.trimStart().startsWith("[") ->
                     (OcJson.parseToJsonElement(raw) as? JsonArray ?: JsonArray(emptyList())).mapNotNull { (it as? JsonPrimitive)?.content }
                 raw.trimStart().startsWith("{") -> parseJson(raw)?.urls.orEmpty()
-                else -> raw.split(',', ';', '\n').map { it.trim() }.filter { it.startsWith("http", true) }
+                else -> raw.split(',', ';', '\n').mapNotNull { s ->
+                    runCatching {
+                        val u = URI(s.trim())
+                        if (u.scheme?.lowercase() in setOf("http", "https")) "${u.scheme}://${u.authority}" else null
+                    }.getOrNull()
+                }
             }
         }.getOrDefault(emptyList())
     }
 
-    private fun parseConnectLink(raw: String): Offer? {
-        val u = Uri.parse(raw)
-        val code = u.pathSegments.lastOrNull()?.takeIf { codePattern.matches(it) } ?: return null
+    private fun parseConnectLink(u: Parts): Offer? {
+        val code = u.path?.trimEnd('/')?.substringAfterLast('/')?.takeIf { codePattern.matches(it) } ?: return null
         if (u.path?.contains("/auth/connect/", true) != true) return null
-        val base = u.buildUpon().path("").query(null).fragment(null).build().toString().trimEnd('/')
+        val base = (u.scheme ?: return null) + "://" + (u.authority ?: return null)
         return Offer("", Devices.normalize(base), "", code = code, urls = listOf(base))
     }
 
-    private fun parseLegacyLink(u: Uri): Offer? {
+    private fun parseLegacyLink(u: Parts): Offer? {
         if (!u.host.equals("connect", true)) return null
-        val url = u.getQueryParameter("u")?.takeIf { it.isNotBlank() } ?: return null
+        val url = u.query["u"]?.takeIf { it.isNotBlank() } ?: return null
         return Offer(
-            u.getQueryParameter("n").orEmpty(),
+            u.query["n"].orEmpty(),
             Devices.normalize(url),
-            u.getQueryParameter("p").orEmpty(),
-            session = u.getQueryParameter("s")?.takeIf { it.isNotBlank() },
+            u.query["p"].orEmpty(),
+            session = u.query["s"]?.takeIf { it.isNotBlank() },
         )
     }
 

@@ -1,0 +1,50 @@
+data: {"id":"evt_22208b1ff001IVWq2enx1LrvVd","type":"server.connected","data":{}}
+
+: heartbeat
+
+data: {"id":"evt_22208b9d3001s3kKtV5jRGAUbt","created":1795867326931,"type":"session.inbox.enqueued","location":{"directory":"/workspace/project"},"data":{"inboxID":"msg_22208b9d2001KylPHclU0XfnE1","sessionID":"ses_dddf74e13ffewEbUMiBNZtmCAR","item":{"type":"user","payload":{"text":"Write a four-line poem about clouds. No tools."},"delivery":"steer"}},"durable":{"aggregateID":"ses_dddf74e13ffewEbUMiBNZtmCAR","seq":1,"version":1}}
+
+data: {"id":"evt_22208b9d6001UIPEmIX9iSZE9Y","created":1795867326934,"type":"session.execution.started","data":{"sessionID":"ses_dddf74e13ffewEbUMiBNZtmCAR"},"durable":{"aggregateID":"ses_dddf74e13ffewEbUMiBNZtmCAR","seq":2,"version":1}}
+
+data: {"id":"evt_22208b9dc001ob76Ky2zhDPR8S","created":1795867326940,"metadata":{"instructions":{"initial":true}},"type":"session.instructions.updated","location":{"directory":"/workspace/project"},"data":{"sessionID":"ses_dddf74e13ffewEbUMiBNZtmCAR","delta":{"core/codemode":"16f5908742f291740137db31af2fae51c7cc57352763b4b0086a8677a0f2ac5e","core/skill-guidance":"cd084dd3c2dd659efe7e5750681a7886812396ceaf3809fa768df159dbe13849","core/instructions":"a1b02f392809cf54931766aa448793372b9ff28d9a35b12613d152c0f88a1f93","core/date":"059d35b8a415385b9f7cc12df7a5453e0a7d3ce0e9dd6736e5ad96b73fd459e7","core/environment":"070517c67a97f6e583d9d3a523452e4d36184e5c532c3e6773d821a485004a04"}},"durable":{"aggregateID":"ses_dddf74e13ffewEbUMiBNZtmCAR","seq":3,"version":2}}
+
+data: {"id":"evt_22208b9dd001OYUPwiDjXfZj7Y","created":1795867326941,"type":"session.inbox.delivered","location":{"directory":"/workspace/project"},"data":{"sessionID":"ses_dddf74e13ffewEbUMiBNZtmCAR","inboxID":"msg_22208b9d2001KylPHclU0XfnE1"},"durable":{"aggregateID":"ses_dddf74e13ffewEbUMiBNZtmCAR","seq":4,"version":1}}
+
+data: {"id":"evt_22208c379001mzhUIiZJ7qX5F6","created":1795867329401,"type":"session.step.started","location":{"directory":"/workspace/project"},"data":{"sessionID":"ses_dddf74e13ffewEbUMiBNZtmCAR","agent":"build","model":{"id":"hy4-flash-free","providerID":"opencode"},"assistantMessageID":"msg_22208b9e9001cKEwhoaxTzL6Q9","started":1795867326956},"durable":{"aggregateID":"ses_dddf74e13ffewEbUMiBNZtmCAR","seq":5,"version":1}}
+
+data: {"id":"evt_22208c37b001MIiUGSqGNJ9jrn","created":1795867329403,"type":"session.step.first-token","location":{"directory":"/workspace/project"},"data":{"sessionID":"ses_dddf74e13ffewEbUMiBNZtmCAR","assistantMessageID":"msg_22208b9e9001cKEwhoaxTzL6Q9"},"durable":{"aggregateID":"ses_dddf74e13ffewEbUMiBNZtmCAR","seq":6,"version":1}}
+
+data: {"id":"evt_22208c37c001zoHWFScPauI268","created":1795867329404,"type":"session.reasoning.started","location":{"directory":"/workspace/project"},"data":{"sessionID":"ses_dddf74e13ffewEbUMiBNZtmCAR","assistantMessageID":"msg_22208b9e9001cKEwhoaxTzL6Q9","ordinal":0,"native":{"reasoningField":"reasoning_content"}},"durable":{"aggregateID":"ses_dddf74e13ffewEbUMiBNZtmCAR","seq":7,"version":1}}
+
+data: {"id":"evt_22208c3c9001gC6ceIOyT5UitZ","created":1795867329481,"type":"session.usage.updated","data":{"sessionID":"ses_dddf74e13ffewEbUMiBNZtmCAR","cost":0,"tokens":{"input":209,"output":6,"reasoning":93,"cache":{"read":256,"write":0}}}}
+
+data: {"id":"evt_22208c3c9002TCqZLzAzq4byK1","created":1795867329481,"type":"session.renamed","location":{"directory":"/workspace/project"},"data":{"sessionID":"ses_dddf74e13ffewEbUMiBNZtmCAR","title":"Four-line cloud poem"},"durable":{"aggregateID":"ses_dddf74e13ffewEbUMiBNZtmCAR","seq":9,"version":1}}
+
+data: {"id":"evt_22208c3e1001HlYzOpqAvN6q0J","created":1795867329505,"type":"session.reasoning.delta","location":{"directory":"/workspace/project"},"data":{"sessionID":"ses_dddf74e13ffewEbUMiBNZtmCAR","assistantMessageID":"msg_22208b9e9001cKEwhoaxTzL6Q9","ordinal":0,"delta":"The user wants a four-line poem about"}}
+
+data: {"id":"evt_22208c4b70015SPBiP1yY6Rfyg","created":1795867329719,"type":"session.reasoning.delta","location":{"directory":"/workspace/project"},"data":{"sessionID":"ses_dddf74e13ffewEbUMiBNZtmCAR","assistantMessageID":"msg_22208b9e9001cKEwhoaxTzL6Q9","ordinal":0,"delta":" clouds, no tools. Simple creative task."}}
+
+data: {"id":"evt_22208c4b8001PHvixcrblnulrq","created":1795867329720,"type":"session.text.started","location":{"directory":"/workspace/project"},"data":{"sessionID":"ses_dddf74e13ffewEbUMiBNZtmCAR","assistantMessageID":"msg_22208b9e9001cKEwhoaxTzL6Q9","ordinal":0},"durable":{"aggregateID":"ses_dddf74e13ffewEbUMiBNZtmCAR","seq":10,"version":1}}
+
+data: {"id":"evt_22208c51e001nxjIFJsrWHPF9e","created":1795867329822,"type":"session.text.delta","location":{"directory":"/workspace/project"},"data":{"sessionID":"ses_dddf74e13ffewEbUMiBNZtmCAR","assistantMessageID":"msg_22208b9e9001cKEwhoaxTzL6Q9","ordinal":0,"delta":"White drifters on the blue,\nSoft shapes the sky renew—\nThey gather, shift, and part,"}}
+
+data: {"id":"evt_22208c58a001oTxjIEVtCF8mOY","created":1795867329930,"type":"session.text.delta","location":{"directory":"/workspace/project"},"data":{"sessionID":"ses_dddf74e13ffewEbUMiBNZtmCAR","assistantMessageID":"msg_22208b9e9001cKEwhoaxTzL6Q9","ordinal":0,"delta":"\nThen fade where light flew"}}
+
+data: {"id":"evt_22208c595001uhmMKvAmahUMNu","created":1795867329941,"type":"session.reasoning.ended","location":{"directory":"/workspace/project"},"data":{"sessionID":"ses_dddf74e13ffewEbUMiBNZtmCAR","assistantMessageID":"msg_22208b9e9001cKEwhoaxTzL6Q9","ordinal":0,"text":"The user wants a four-line poem about clouds, no tools. Simple creative task.","native":{"reasoningField":"reasoning_content"}},"durable":{"aggregateID":"ses_dddf74e13ffewEbUMiBNZtmCAR","seq":11,"version":1}}
+
+data: {"id":"evt_22208c5960014b3B7TR88jxyHb","created":1795867329942,"type":"session.text.delta","location":{"directory":"/workspace/project"},"data":{"sessionID":"ses_dddf74e13ffewEbUMiBNZtmCAR","assistantMessageID":"msg_22208b9e9001cKEwhoaxTzL6Q9","ordinal":0,"delta":" through."}}
+
+data: {"id":"evt_22208c5960022s8js235peuWyh","created":1795867329942,"type":"session.text.ended","location":{"directory":"/workspace/project"},"data":{"sessionID":"ses_dddf74e13ffewEbUMiBNZtmCAR","assistantMessageID":"msg_22208b9e9001cKEwhoaxTzL6Q9","ordinal":0,"text":"White drifters on the blue,\nSoft shapes the sky renew—\nThey gather, shift, and part,\nThen fade where light flew through."},"durable":{"aggregateID":"ses_dddf74e13ffewEbUMiBNZtmCAR","seq":12,"version":1}}
+
+data: {"id":"evt_22208c597001PswFeATnpsXM0w","created":1795867329943,"type":"session.step.streamed","location":{"directory":"/workspace/project"},"data":{"sessionID":"ses_dddf74e13ffewEbUMiBNZtmCAR","assistantMessageID":"msg_22208b9e9001cKEwhoaxTzL6Q9"},"durable":{"aggregateID":"ses_dddf74e13ffewEbUMiBNZtmCAR","seq":13,"version":1}}
+
+data: {"id":"evt_22208c598001KtqzgFo0f7bjGX","created":1795867329944,"type":"session.step.ended","location":{"directory":"/workspace/project"},"data":{"sessionID":"ses_dddf74e13ffewEbUMiBNZtmCAR","assistantMessageID":"msg_22208b9e9001cKEwhoaxTzL6Q9","finish":"stop","rawFinish":"stop","tokens":{"input":5890,"output":33,"reasoning":17,"cache":{"read":1536,"write":0}},"cost":0},"durable":{"aggregateID":"ses_dddf74e13ffewEbUMiBNZtmCAR","seq":14,"version":1}}
+
+data: {"id":"evt_22208c599001C2BLZssImqruvP","created":1795867329945,"type":"session.usage.updated","data":{"sessionID":"ses_dddf74e13ffewEbUMiBNZtmCAR","cost":0,"tokens":{"input":6099,"output":39,"reasoning":110,"cache":{"read":1792,"write":0}}}}
+
+data: {"id":"evt_22208c59b001a8kpfaUat1x9ck","created":1795867329947,"type":"session.execution.succeeded","data":{"sessionID":"ses_dddf74e13ffewEbUMiBNZtmCAR"},"durable":{"aggregateID":"ses_dddf74e13ffewEbUMiBNZtmCAR","seq":15,"version":1}}
+
+: heartbeat
+
+: heartbeat
+

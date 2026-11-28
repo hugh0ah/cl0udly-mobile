@@ -136,10 +136,10 @@ fun AgentsScreen(nav: Nav) {
                 agents.forEach { a ->
                     SettingsRow(
                         a.name.replaceFirstChar { it.uppercase() }, subtitle = a.description, icon = Ic.Bot,
-                        trailing = { if (Graph.prefs.agent == a.name) Chip("Active", color = c.link) },
+                        trailing = { if (Graph.prefs.agent == a.key) Chip("Active", color = c.link) },
                         onClick = {
-                            Graph.prefs.agent = a.name
-                            scope.launch { runCatching { Graph.api.patchConfig(buildJsonObject { put("default_agent", a.name) }) } }
+                            Graph.prefs.agent = a.key
+                            scope.launch { runCatching { Graph.api.patchConfig(buildJsonObject { put("default_agent", a.key) }) } }
                         },
                     )
                 }
