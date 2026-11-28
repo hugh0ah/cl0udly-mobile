@@ -253,6 +253,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             }
             "session.execution.succeeded", "session.execution.interrupted" -> p.str("sessionID")?.let { id ->
                 val was = statuses.value[id]; statuses.update { it - id }; saveBusy(); if (was != null) finished(id)
+                chats[id]?.turnEnded = true
                 syncChat(id)
             }
             "session.execution.failed" -> p.str("sessionID")?.let { id ->
@@ -260,6 +261,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
                 val msg = p.obj("error")?.str("message") ?: p.obj("error")?.obj("data")?.str("message")
                 if (msg != null) Graph.scope.launch { toasts.emit(msg) }
                 if (was != null) finished(id)
+                chats[id]?.turnEnded = true
                 syncChat(id)
             }
             "session.status" -> {
@@ -269,7 +271,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
                 statuses.update { if (t == "idle") it - id else it + (id to t) }
                 saveBusy()
                 if (t != "idle" && id in interrupted.value) dismissInterrupted(id)
-                if (t == "idle") { if (was != null) finished(id); syncChat(id) }
+                if (t == "idle") { if (was != null) finished(id); chats[id]?.turnEnded = true; syncChat(id) }
                 val st = p.obj("status")
                 if (t == "retry" && st != null) {
                     val a = st.obj("action")
@@ -280,7 +282,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
                         fallToPollinations(id, "Copilot's free limit is used up — switched to GPT-OSS 20B (Pollinations)")
                 } else retries.update { it - id }
             }
-            "session.idle" -> p.str("sessionID")?.let { id -> val was = statuses.value[id]; statuses.update { it - id }; saveBusy(); if (was != null) finished(id); syncChat(id) }
+            "session.idle" -> p.str("sessionID")?.let { id -> val was = statuses.value[id]; statuses.update { it - id }; saveBusy(); if (was != null) finished(id); chats[id]?.turnEnded = true; syncChat(id) }
             "permission.asked" -> {
                 val r = parsePermission(p)
                 api.notePermissionSession(r.id, r.sessionID)

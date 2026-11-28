@@ -21,6 +21,8 @@ class Catalog(private val api: OpenCodeApi, private val prefs: Prefs, private va
     private var defaults: Map<String, String> = emptyMap()
 
     fun start() {
+        // Refresh at launch too: if SSE never opens, the Mode picker must still be populated.
+        Graph.scope.launch { refresh() }
         Graph.scope.launch { events.generation.collect { if (it > 0) refresh() } }
     }
 

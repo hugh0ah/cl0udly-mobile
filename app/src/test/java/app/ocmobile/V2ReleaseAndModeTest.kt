@@ -35,6 +35,8 @@ class V2ReleaseAndModeTest {
         val end = OcJson.parseToJsonElement("""{"sessionID":"ses_1"}""") as JsonObject
         working = reduceLive(working, "session.execution.succeeded", end)
         assertFalse(working.working)
+        assertTrue(working.ended)
+        assertTrue("SSE end also closes Working with content", shouldEndWorking(true, false, working.ended))
     }
 
     @Test fun customAgentsFromPcConfigAreLoaded() {

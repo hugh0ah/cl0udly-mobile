@@ -16,16 +16,18 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 
-/** The 1.5 s poll ends the Working state only when the server has a finished assistant reply. */
-internal fun shouldEndWorking(hasAssistantText: Boolean, turnComplete: Boolean): Boolean =
-    hasAssistantText && turnComplete
+/** The 1.2 s poll ends Working only with assistant content AND a finished turn (SSE or message). */
+internal fun shouldEndWorking(hasAssistantText: Boolean, turnComplete: Boolean, turnEnded: Boolean = false): Boolean =
+    hasAssistantText && (turnComplete || turnEnded)
+
+data class LiveSync(val hasText: Boolean = false, val complete: Boolean = false, val changed: Boolean = false)
 
 /** Small pure state machine used by the UI and by tests to replay a live turn. */
-internal data class LiveUi(val working: Boolean = false, val tools: List<String> = emptyList())
+internal data class LiveUi(val working: Boolean = false, val tools: List<String> = emptyList(), val ended: Boolean = false)
 
 internal fun reduceLive(state: LiveUi, type: String, props: JsonObject): LiveUi = when {
-    type == "session.execution.started" || type == "session.status" && props.obj("status")?.str("type") == "busy" -> state.copy(working = true)
-    type in setOf("session.execution.succeeded", "session.execution.failed", "session.execution.interrupted", "session.idle") -> state.copy(working = false)
+    type == "session.execution.started" || type == "session.status" && props.obj("status")?.str("type") == "busy" -> state.copy(working = true, ended = false)
+    type in setOf("session.execution.succeeded", "session.execution.failed", "session.execution.interrupted", "session.idle") -> state.copy(working = false, ended = true)
     type.startsWith("session.tool.") || type.startsWith("tool.") -> {
         val name = v2ToolName(props) ?: return state
         state.copy(tools = if (state.tools.lastOrNull() == name) state.tools else state.tools + name)
@@ -71,10 +73,12 @@ class Chat(val id: String, private val api: OpenCodeApi) {
     var live = false
     /** Immediate "Working" state, driven by the send action and cleared when the turn ends. */
     var working by mutableStateOf(false)
+    /** Set by the terminal SSE event; the poll also accepts the message's completed timestamp. */
+    var turnEnded by mutableStateOf(false)
     /** Tool calls seen in this turn, shown as a collapsible block while they arrive. */
     val tools = mutableStateListOf<String>()
 
-    fun beginLive() { working = true; tools.clear() }
+    fun beginLive() { working = true; turnEnded = false; tools.clear() }
 
     /** Shows a sent message right away, before the server confirms it. */
     /** Our message shown at once, before the server has it; with its pictures, so text and images arrive together. */
@@ -124,10 +128,11 @@ class Chat(val id: String, private val api: OpenCodeApi) {
      * Polling fallback: merge the server's authoritative history into the live UI without
      * wiping an in-flight stream. Returns (hasAssistantText, turnComplete).
      */
-    suspend fun syncLive(): Pair<Boolean, Boolean> {
+    suspend fun syncLive(): LiveSync {
         val list = api.messages(id, directory, 200)
         var hasText = false
         var complete = false
+        var changed = false
         for (m in list) {
             if (!m.info.isUser && m.parts.any { it.type == "text" && it.text.isNotBlank() }) hasText = true
             if (!m.info.isUser && m.info.time.completed != null) complete = true
@@ -136,13 +141,21 @@ class Chat(val id: String, private val api: OpenCodeApi) {
                 val cm = ChatMessage(m.info.id, m.info)
                 cm.parts.addAll(m.parts)
                 insert(cm)
+                changed = true
             } else {
-                m.parts.forEach(existing::upsertPart)
-                if (existing.info.time.completed != m.info.time.completed) existing.info = m.info
+                m.parts.forEach { p ->
+                    val old = existing.parts.firstOrNull { it.id == p.id }
+                    if (old == null || old.text != p.text) changed = true
+                    existing.upsertPart(p)
+                }
+                if (existing.info.time.completed != m.info.time.completed) { existing.info = m.info; changed = true }
             }
         }
-        if (hasText) messages.removeAll { it.id.startsWith("zzzz-stream-") }
-        return hasText to complete
+        if (hasText && messages.any { it.id.startsWith("zzzz-stream-") }) {
+            messages.removeAll { it.id.startsWith("zzzz-stream-") }
+            changed = true
+        }
+        return LiveSync(hasText, complete, changed)
     }
 
     suspend fun load() {
@@ -163,7 +176,7 @@ class Chat(val id: String, private val api: OpenCodeApi) {
             preserved.forEach(::insert)
             streaming.removeAll { id -> fresh.any { it.info.id == id } }
             initialIds.clear(); initialIds.addAll(fresh.map { it.id })
-            working = false
+            // Do NOT clear `working` here: load() also runs on SSE reconnects, i.e. mid-turn.
             live = true
             loadError = null
             runCatching { api.todos(id, directory) }.getOrNull()?.let { todos = parseTodos(it) }
@@ -239,8 +252,9 @@ class Chat(val id: String, private val api: OpenCodeApi) {
     }
 
     fun onEvent(type: String, props: JsonObject) {
-        val next = reduceLive(LiveUi(working, tools.toList()), type, props)
+        val next = reduceLive(LiveUi(working, tools.toList(), turnEnded), type, props)
         working = next.working
+        turnEnded = next.ended
         if (next.tools.size != tools.size) { tools.clear(); tools.addAll(next.tools) }
         if (type.startsWith("session.tool.") || type.startsWith("tool.")) return
         if (type.startsWith("session.text.") || type.startsWith("session.reasoning.")) {

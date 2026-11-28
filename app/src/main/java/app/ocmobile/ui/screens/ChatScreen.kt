@@ -112,6 +112,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
     var stick by remember { mutableStateOf(true) }
     var voice by remember { mutableStateOf(false) }
     var sendingNow by remember { mutableStateOf(false) }
+    var postAt by remember { mutableStateOf(0L) }
     var toolsOpen by remember { mutableStateOf(false) }
     // what you were typing stays with the chat (across leaving it and closing the app) until you send or erase it
     LaunchedEffect(id) {
@@ -132,15 +133,18 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
         chat.load()
     }
 
-    // Absolute anti-stall guarantee: while Working, poll the authoritative history every 1.5 s.
-    // SSE may drop on a mobile network; this loop still paints the reply and ends the turn.
+    // Absolute anti-stall guarantee: poll every 1.2 s while Working, plus 5 s after the POST
+    // (which returns immediately with only the user message). SSE may drop on mobile networks;
+    // this loop still paints new/growing assistant content without leaving the session.
     LaunchedEffect(id) {
         while (true) {
-            delay(1500)
-            if (!chat.working && !sendingNow) continue
-            val (hasText, complete) = runCatching { chat.syncLive() }.getOrDefault(false to false)
-            if (app.ocmobile.data.shouldEndWorking(hasText, complete)) {
+            delay(1200)
+            val grace = System.currentTimeMillis() - postAt < 5000
+            if (!chat.working && !grace) continue
+            val sync = runCatching { chat.syncLive() }.getOrDefault(app.ocmobile.data.LiveSync())
+            if (app.ocmobile.data.shouldEndWorking(sync.hasText, sync.complete, chat.turnEnded)) {
                 chat.working = false
+                chat.turnEnded = true
                 sendingNow = false
                 hub.statuses.value = hub.statuses.value - id
             }
@@ -259,7 +263,9 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                     Spacer(Modifier.width(10.dp))
                     Box(Modifier.clip(Oc.pill).background(c.surfaceHigh).clickable { state.showModel = true }.padding(horizontal = 12.dp, vertical = 8.dp)) { Txt("Model", size = 13.sp) }
                     Spacer(Modifier.width(8.dp))
-                    Box(Modifier.clip(Oc.pill).background(c.surfaceHigh).clickable { state.showModel = true; state.showAgent = true }.padding(horizontal = 12.dp, vertical = 8.dp)) { Txt("Mode", size = 13.sp) }
+                    Box(Modifier.clip(Oc.pill).background(c.surfaceHigh).clickable { state.showModel = true; state.showAgent = true }.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                        Txt(Graph.prefs.agent.replaceFirstChar { it.uppercase() }.ifBlank { "Mode" }, size = 13.sp)
+                    }
                     Spacer(Modifier.width(8.dp))
                     app.ocmobile.ui.components.UsageRing(chat, nav)
                     if (!incognito) Box {
@@ -440,7 +446,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                         val text = state.text.trim()
                         val atts = state.attachments.toList()
                         val e = editing
-                        state.clear(); stick = true; editing = null; sendingNow = true
+                        state.clear(); stick = true; editing = null; sendingNow = true; postAt = System.currentTimeMillis()
                         scope.launch {
                             runCatching { if (e != null) hub.edit(ctx, id, e, text, atts) else hub.send(ctx, id, text, atts) }
                                 .onFailure { hub.toasts.tryEmit(it.message ?: "Send failed") }
