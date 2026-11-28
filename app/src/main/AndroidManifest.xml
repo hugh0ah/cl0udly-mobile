@@ -36,12 +36,19 @@
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode|smallestScreenSize|screenLayout"
             android:windowSoftInputMode="adjustResize">
             <!-- "Share" from any app: text, links, images and files become a task -->
-            <!-- QR code for connecting to a computer: cl0udly://connect?n=…&u=…&p=… -->
+            <!-- QR code for connecting to a computer: cl0udly://connect?… (legacy) -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="cl0udly" android:host="connect" />
+            </intent-filter>
+            <!-- Official OpenCode v2 pairing QR / link: opencodepair://remote?… -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="opencodepair" android:host="remote" />
             </intent-filter>
             <intent-filter android:label="Ask cl0udly">
                 <action android:name="android.intent.action.SEND" />

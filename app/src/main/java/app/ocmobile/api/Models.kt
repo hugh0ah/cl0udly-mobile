@@ -65,6 +65,8 @@ data class Session(
     val agent: String? = null,
     val model: ModelRef? = null,
     val summary: JsonObject? = null,
+    /** v2 puts the working folder here instead of a top-level `directory`. */
+    val location: JsonObject? = null,
 ) {
     val displayTitle get() =
         if (isDefaultTitle) (if (directory == app.ocmobile.data.CHAT_DIR) "New chat" else "New session") else title
@@ -212,8 +214,9 @@ fun JsonElement.asObjOrNull(): JsonObject? = this as? JsonObject
 fun parsePermission(o: JsonObject) = PermissionReq(
     id = o.str("id") ?: "",
     sessionID = o.str("sessionID") ?: "",
-    permission = o.str("permission") ?: "",
-    patterns = o.arr("patterns")?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty(),
+    // v1: `permission`/`patterns`; v2: `action`/`resources`
+    permission = o.str("permission") ?: o.str("action") ?: "",
+    patterns = (o.arr("patterns") ?: o.arr("resources")).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull },
     metadata = o.obj("metadata") ?: JsonObject(emptyMap()),
     callID = o.obj("tool")?.str("callID"),
 )

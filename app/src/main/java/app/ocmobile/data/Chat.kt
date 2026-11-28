@@ -98,7 +98,49 @@ class Chat(val id: String, private val api: OpenCodeApi) {
         pending.clear()
     }
 
+    /**
+     * v2 streams text with `session.text.started/delta/ended` carrying an
+     * `assistantMessageID` instead of v1's part IDs. Deltas go through the same
+     * per-frame buffer so the reply grows word by word without leaving the chat.
+     */
+    private fun v2Text(type: String, p: JsonObject) {
+        val mid = p.str("assistantMessageID") ?: return
+        val sid = p.str("sessionID")
+        if (sid != null && sid != id) return
+        val field = if (type.startsWith("session.reasoning")) "reasoning" else "text"
+        val partId = mid + ":" + field
+        when {
+            type.endsWith(".started") -> {
+                if (find(mid) == null) insert(ChatMessage(mid, MessageInfo(id = mid, sessionID = this.id, role = "assistant")))
+                val m = find(mid) ?: return
+                m.upsertPart(Part(kotlinx.serialization.json.buildJsonObject {
+                    put("id", kotlinx.serialization.json.JsonPrimitive(partId))
+                    put("messageID", kotlinx.serialization.json.JsonPrimitive(mid))
+                    put("type", kotlinx.serialization.json.JsonPrimitive(field))
+                    put("text", kotlinx.serialization.json.JsonPrimitive(""))
+                }))
+            }
+            type.endsWith(".delta") -> {
+                if (find(mid) == null) insert(ChatMessage(mid, MessageInfo(id = mid, sessionID = this.id, role = "assistant")))
+                val delta = p.str("delta") ?: return
+                pending.getOrPut(mid to partId) { StringBuilder() }.append(delta)
+                if (!flushQueued) { flushQueued = true; frameHandler.postDelayed(flusher, 24) }
+            }
+            type.endsWith(".ended") -> {
+                flushDeltas()
+                val text = p.str("text") ?: return
+                val m = find(mid) ?: return
+                val i = m.parts.indexOfFirst { it.id == partId }
+                if (i >= 0) m.parts[i] = m.parts[i].withText(text)
+            }
+        }
+    }
+
     fun onEvent(type: String, props: JsonObject) {
+        if (type.startsWith("session.text.") || type.startsWith("session.reasoning.")) {
+            v2Text(type, props)
+            return
+        }
         // any other part event must see the text accumulated so far
         if (type != "message.part.delta") flushDeltas()
         when (type) {

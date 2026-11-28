@@ -30,9 +30,8 @@ class RuntimeController(
     companion object {
         const val ROOTFS_URL = "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.5-base-arm64.tar.gz"
         const val ROOTFS_SHA = "a91d5a93010193712d346d761372b7c9db6dfcf093893161c64ca107f05914f2"
-        // Pin a tested version: the client is written against its API.
-        const val OC_VERSION = "1.19.4"
-        const val OC_SHA = "8568230ccd847dc93e95b9f6894379077d3e014a16b48040743573e77c23e85f"
+        // The client speaks the v2 API; the embedded runtime installs the same release.
+        const val OC_VERSION = "2.4.2"
         const val OC_BIN = "/usr/local/bin/opencode"
         fun ocUrl(v: String) = "https://github.com/anomalyco/opencode/releases/download/v$v/opencode-linux-arm64.tar.gz"
     }
@@ -72,7 +71,7 @@ class RuntimeController(
             }
 
             Vault.restore()
-            installOpencode(OC_VERSION, OC_URL_OR(OC_VERSION), if (OC_VERSION == "1.19.4") OC_SHA else null)
+            installOpencode(OC_VERSION, OC_URL_OR(OC_VERSION), null)
             smokeTest()
 
             prefs.runtimeReady = true

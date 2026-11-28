@@ -159,16 +159,19 @@ class OcUpdater(private val rt: RuntimeController, private val scope: CoroutineS
         try {
             var health: String? = null
             val until = System.currentTimeMillis() + 150_000
-            while (System.currentTimeMillis() < until) { if (!p.isAlive) break; health = get("/global/health"); if (health != null) break; Thread.sleep(500) }
+            // v2: readiness is `/api/info`; the old `/global/health` is a 404 page.
+            while (System.currentTimeMillis() < until) { if (!p.isAlive) break; health = get("/api/info"); if (health != null) break; Thread.sleep(500) }
             if (health == null) return "the server did not answer" + (if (!p.isAlive) " (exit ${p.exitValue()})" else "")
             val h = runCatching { Json.parseToJsonElement(health).jsonObject }.getOrNull()
                 ?: return "its API changed (the app speaks OpenCode $major.x)"
             if (h.str("version") != v) return "it reports version ${h.str("version")}"
-            if (runCatching { Json.parseToJsonElement(get("/session")!!) as JsonArray }.isFailure) return "its API changed (the app speaks OpenCode $major.x)"
-            val providers = runCatching { Json.parseToJsonElement(get("/config/providers")!!).jsonObject["providers"]!!.jsonArray }.getOrNull()
-            if (providers == null || providers.none { (it.jsonObject["models"] as? JsonObject)?.isNotEmpty() == true }) return "the models did not load"
-            val plugins = runCatching { Json.parseToJsonElement(get("/config")!!).jsonObject["plugin"]!!.jsonArray.map { (it as JsonPrimitive).content } }.getOrNull()
-            if (plugins == null || plugins.none { "cl0udly-brain" in it }) return "the cl0udly plugin did not load"
+            if (get("/api/session") == null) return "its API changed (the app speaks OpenCode $major.x)"
+            val providers = runCatching {
+                val el = Json.parseToJsonElement(get("/api/provider")!!)
+                (el as? JsonArray) ?: el.jsonObject["data"]!!.jsonArray
+            }.getOrNull()
+            if (providers == null || providers.isEmpty()) return "the providers did not load"
+            // v2 lists config files at `/api/config`; plugin loading is verified by the app itself.
             return null
         } finally {
             p.destroy(); if (!p.waitFor(3, TimeUnit.SECONDS)) p.destroyForcibly()

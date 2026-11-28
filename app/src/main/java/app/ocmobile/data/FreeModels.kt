@@ -7,7 +7,7 @@ import java.io.File
 /**
  * Free fallback routes for when Zen's built-in free models hit the server limit
  * (it's counted on Zen's side, doesn't always reset and doesn't depend on the client):
- *  - GitHub Copilot: the sign-in is there, but OpenCode server 1.19.4 hides Copilot models unless the API marks them
+ *  - GitHub Copilot: the sign-in is there, but the OpenCode server hides Copilot models unless the API marks them
  *    "model_picker_enabled", so the models that really answer on the free plan are added as our own provider;
  *  - Pollinations: an anonymous OpenAI-compatible gateway, no account needed (messages go to pollinations.ai).
  * Everything is written to the global opencode.jsonc inside the environment.

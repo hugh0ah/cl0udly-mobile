@@ -94,7 +94,7 @@ object Sync {
         val there = d.url.trimEnd('/') to d.password
         val ledger = Ledger(d.id)
         val busyHere = Graph.chats.statuses.value.filterValues { it != "idle" }.keys
-        val busyThere = runCatching { JsonObjectOf(get("${there.first}/session/status", there.second)).keys }.getOrDefault(emptySet())
+        val busyThere = runCatching { JsonObjectOf(get("${there.first}/api/session/active", there.second)).keys }.getOrDefault(emptySet())
         var moved = 0
 
         for ((id, upd) in chats(here, CHAT_DIR)) if (id !in busyHere && ledger["l:$id"] != upd) {
@@ -117,10 +117,13 @@ object Sync {
 
     /** Plain chats of a server: id → updated time. */
     private fun chats(server: Pair<String, String>, dir: String): Map<String, Long> {
-        val arr = app.ocmobile.api.OcJson.parseToJsonElement(get("${server.first}/session?directory=${enc(dir)}", server.second)) as JsonArray
+        val el = app.ocmobile.api.OcJson.parseToJsonElement(get("${server.first}/api/session?location[directory]=${enc(dir)}", server.second))
+        val arr = (el as? JsonArray) ?: (el as? JsonObject)?.get("data") as? JsonArray ?: JsonArray(emptyList())
         return arr.mapNotNull { e ->
             val o = e.jsonObject
-            if ((o["directory"] as? JsonPrimitive)?.content != dir || o["parentID"].let { it != null && it !is kotlinx.serialization.json.JsonNull }) return@mapNotNull null
+            val sessionDir = (o["directory"] as? JsonPrimitive)?.content
+                ?: (o["location"] as? JsonObject)?.get("directory")?.let { (it as? JsonPrimitive)?.content }
+            if (sessionDir != dir || o["parentID"].let { it != null && it !is kotlinx.serialization.json.JsonNull }) return@mapNotNull null
             val id = (o["id"] as? JsonPrimitive)?.content ?: return@mapNotNull null
             id to ((o["time"] as? JsonObject)?.get("updated") as? JsonPrimitive)?.longOrNull.let { it ?: 0L }
         }.toMap()
@@ -128,8 +131,10 @@ object Sync {
 
     /** The same JSON as `opencode export`: the chat and its messages with their parts. */
     private fun export(server: Pair<String, String>, dir: String, id: String): JsonObject {
-        val info = JsonObjectOf(get("${server.first}/session/$id?directory=${enc(dir)}", server.second))
-        val messages = app.ocmobile.api.OcJson.parseToJsonElement(get("${server.first}/session/$id/message?directory=${enc(dir)}", server.second))
+        val infoEl = app.ocmobile.api.OcJson.parseToJsonElement(get("${server.first}/api/session/$id?location[directory]=${enc(dir)}", server.second))
+        val info = (infoEl as? JsonObject)?.get("data") as? JsonObject ?: infoEl as JsonObject
+        val messagesEl = app.ocmobile.api.OcJson.parseToJsonElement(get("${server.first}/api/session/$id/message?location[directory]=${enc(dir)}", server.second))
+        val messages = (messagesEl as? JsonArray) ?: (messagesEl as? JsonObject)?.get("data") ?: messagesEl
         return buildJsonObject { put("info", info); put("messages", messages) }
     }
 

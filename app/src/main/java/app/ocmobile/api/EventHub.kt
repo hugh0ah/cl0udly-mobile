@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 
-/** One global SSE connection to `/global/event`: events of all projects and sessions. */
+/** One global SSE connection to v2's `/api/event` (v1 used `/global/event`). */
 class EventHub(private val api: OpenCodeApi, private val runtime: RuntimeController) {
     data class Event(val directory: String?, val type: String, val props: JsonObject)
 
@@ -51,7 +51,7 @@ class EventHub(private val api: OpenCodeApi, private val runtime: RuntimeControl
     }
 
     private suspend fun stream(onOpen: () -> Unit) {
-        val call = api.streamHttp.newCall(api.request("/global/event").header("Accept", "text/event-stream").build())
+        val call = api.streamHttp.newCall(api.request("/api/event").header("Accept", "text/event-stream").build())
         val handle = currentCoroutineContext().job.invokeOnCompletion { call.cancel() }
         try {
             call.execute().use { r ->
@@ -73,10 +73,20 @@ class EventHub(private val api: OpenCodeApi, private val runtime: RuntimeControl
         } finally { handle.dispose() }
     }
 
+    /**
+     * v2: `{"id":…,"type":"session.text.delta","data":{…},"location":{"directory":…}}`.
+     * v1: `{"directory":…,"payload":{"type":…,"properties":{…}}}`.
+     * Both are normalised to one [Event] so the UI code stays version-agnostic.
+     */
     private fun dispatch(json: String) {
         val o = runCatching { OcJson.parseToJsonElement(json) as? JsonObject }.getOrNull() ?: return
-        val payload = o.obj("payload") ?: o
+        val v1 = o.obj("payload")
+        val payload = v1 ?: o
         val type = payload.str("type") ?: return
-        events.tryEmit(Event(o.str("directory"), type, payload.obj("properties") ?: JsonObject(emptyMap())))
+        val props = (v1?.obj("properties") ?: o.obj("data") ?: payload.obj("properties") ?: JsonObject(emptyMap()))
+        val dir = o.str("directory")
+            ?: o.obj("location")?.str("directory")
+            ?: payload.obj("location")?.str("directory")
+        events.tryEmit(Event(dir, type, props))
     }
 }

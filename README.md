@@ -30,7 +30,7 @@ Current version: **v0.0.1 beta-4**. Android 8+, arm64. Unofficial client.
 
 **Interfaces.** The default look is cl0udly: graphite with quiet pixel clouds and a small cloud that acts out what the agent is doing. It reacts to taps, petting, shaking and charging, dresses up for holidays and has its own room with ping-pong. In this look the assistant introduces itself as cl0udly and names its real model when asked. All of it can be tuned in Settings → cl0udly. Several other looks are in Settings, including OpenCode Desktop and OpenCode Terminal. The app icon can follow the look.
 
-**Your computer.** Remote devices → Add device → Scan QR code. On the computer run `curl -fsSL https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/tools/connect-qr.sh | sh`: it starts OpenCode 1.x on your local network with a new password and prints a QR code. The phone and computer need to be on the same network.
+**Your computer.** Remote devices → Add device → Scan QR code. With OpenCode v2 (2.0.25+) on the computer, run `opencode pair --remote` (any network) or `opencode service set hostname 0.0.0.0 && opencode pair` (same Wi-Fi), then scan the official QR. The app also understands `opencodepair://remote?…` links and typed pairing codes. Alternatively, `curl -fsSL https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/tools/connect-qr.sh | sh` starts a v2 server on the LAN and prints the pairing QR.
 
 **Memory.** The agent keeps facts in markdown files under `/root/memory` and sorts them by topic. You can view and edit them in Settings → Memory.
 
@@ -56,13 +56,13 @@ This is a beta and there are bugs. Please report them in [Issues](../../issues).
 ## How it works
 
 - `runtime/` downloads and unpacks the rootfs and OpenCode and runs them through proot (taken from Termux, shipped as `libproot.so` in `jniLibs`). `ServerService` is a foreground service that keeps the server alive.
-- `api/` is a REST and SSE client for OpenCode 1.x.
+- `api/` is a REST and SSE client for the OpenCode v2 API (`/api/...`), including `/api/event` streaming and pairing-code redemption.
 - `data/` holds chat state from SSE, the model catalog, usage tracking, memory, skills, GitHub sign-in, the phone MCP server (`PhoneBridge`), backup and updates.
 - `ui/` contains the Compose screens. Looks are defined in `ui/theme/Looks.kt`.
 - `tools/connect-qr.sh` starts OpenCode on a computer and prints the QR code for the app.
 - `tools/promo/` has the scripts that render the promo video and banners.
 
-OpenCode is pinned to 1.19.4 (`RuntimeController.OC_VERSION`), the version the client is tested against.
+The client targets OpenCode v2 (`RuntimeController.OC_VERSION` = 2.4.2). Remote pairing also works with any v2.0.25+ server installed on the computer; no bundled 1.x binary is downloaded.
 
 `targetSdk` is 28 on purpose: from 29 on, Android does not allow running binaries from the app's data directory, and proot needs that (Termux does the same). For the same reason the app is distributed as an APK and not through Google Play.
 

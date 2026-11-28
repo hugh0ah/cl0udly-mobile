@@ -9,6 +9,7 @@ import app.ocmobile.api.OpenCodeApi
 import app.ocmobile.api.PermissionReq
 import app.ocmobile.api.QuestionReq
 import app.ocmobile.api.Session
+import app.ocmobile.api.dbl
 import app.ocmobile.api.obj
 import app.ocmobile.api.parsePermission
 import app.ocmobile.api.parseQuestion
@@ -192,13 +193,58 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         publish()
     }
 
+    /** v2 events carry `sessionID` + fields; v1 carried a full `info` object. */
+    private fun upsertFromProps(p: kotlinx.serialization.json.JsonObject, fallbackDir: String?) {
+        p.obj("info")?.let {
+            runCatching { OcJson.decodeFromJsonElement(Session.serializer(), it) }.getOrNull()?.let(::upsert)
+                ?: return
+        } ?: run {
+            val id = p.str("sessionID") ?: return
+            val dir = p.obj("location")?.str("directory") ?: fallbackDir ?: ""
+            val old = all.value[id]
+            upsert(Session(
+                id = id,
+                title = p.str("title") ?: old?.title ?: "",
+                directory = dir,
+                projectID = p.str("projectID") ?: old?.projectID,
+                parentID = p.str("parentID") ?: old?.parentID,
+                time = old?.time ?: app.ocmobile.api.TimeInfo(),
+                agent = p.str("agent") ?: old?.agent,
+                model = old?.model,
+            ))
+        }
+    }
+
     private fun handle(e: EventHub.Event) {
         val p = e.props
         when (e.type) {
-            "session.created", "session.updated" -> p.obj("info")?.let {
-                runCatching { OcJson.decodeFromJsonElement(Session.serializer(), it) }.getOrNull()?.let(::upsert)
+            "session.created", "session.updated" -> upsertFromProps(p, e.directory)
+            "session.renamed" -> p.str("sessionID")?.let { id ->
+                all.value[id]?.let { s -> upsert(s.copy(title = p.str("title") ?: s.title)) }
             }
-            "session.deleted" -> p.obj("info")?.str("id")?.let { id -> all.update { it - id }; publish() }
+            "session.archived", "session.unarchived" -> p.str("sessionID")?.let { id ->
+                all.value[id]?.let { s -> upsert(s.copy(time = s.time.copy(archived = if (e.type == "session.archived") System.currentTimeMillis() else null))) }
+            }
+            "session.usage.updated" -> p.str("sessionID")?.let { id ->
+                all.value[id]?.let { s ->
+                    val cost = p.obj("cost")?.dbl("total") ?: p.obj("cost")?.dbl("value")
+                    upsert(s.copy(cost = cost ?: s.cost))
+                }
+            }
+            "session.deleted" -> (p.obj("info")?.str("id") ?: p.str("sessionID"))?.let { id -> all.update { it - id }; publish() }
+            // v2 execution events replace v1's `session.idle` / `session.error`
+            "session.execution.started" -> p.str("sessionID")?.let { id ->
+                statuses.update { it + (id to "busy") }; saveBusy()
+            }
+            "session.execution.succeeded", "session.execution.interrupted" -> p.str("sessionID")?.let { id ->
+                val was = statuses.value[id]; statuses.update { it - id }; saveBusy(); if (was != null) finished(id)
+            }
+            "session.execution.failed" -> p.str("sessionID")?.let { id ->
+                val was = statuses.value[id]; statuses.update { it - id }; saveBusy()
+                val msg = p.obj("error")?.str("message") ?: p.obj("error")?.obj("data")?.str("message")
+                if (msg != null) Graph.scope.launch { toasts.emit(msg) }
+                if (was != null) finished(id)
+            }
             "session.status" -> {
                 val id = p.str("sessionID") ?: return
                 val t = p.obj("status")?.str("type") ?: return
@@ -220,6 +266,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             "session.idle" -> p.str("sessionID")?.let { id -> val was = statuses.value[id]; statuses.update { it - id }; saveBusy(); if (was != null) finished(id) }
             "permission.asked" -> {
                 val r = parsePermission(p)
+                api.notePermissionSession(r.id, r.sessionID)
                 // the mode already allows this: answer ourselves, don't bother the user (old sessions, agent rules)
                 if (autoAllows(r.permission)) {
                     val dir = e.directory ?: session(r.sessionID)?.directory
