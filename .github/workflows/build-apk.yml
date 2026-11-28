@@ -56,6 +56,11 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Remove legacy APK asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release delete-asset latest app-release.apk -y || true
+
       - name: Publish release APK
         uses: softprops/action-gh-release@v2
         with:
