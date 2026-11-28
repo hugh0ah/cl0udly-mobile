@@ -293,6 +293,28 @@ class RuntimeController(
         logLine("Orchestrator agent and ~/projects ready")
     }
 
+    /** Runs a real check inside proot and returns its output, for the Settings verification button. */
+    suspend fun verifyWebEnv(): String {
+        val out = StringBuilder()
+        runGuest(listOf("/bin/bash", "-lc",
+            "echo NODE=\$(node -v 2>&1); echo NPM=\$(npm -v 2>&1); echo PYTHON=\$(python3 --version 2>&1); " +
+                "if [ -f ~/.config/opencode/agents/orchestrator.md ]; then echo ORCHESTRATOR_OK; else echo ORCHESTRATOR_MISSING; fi; " +
+                "echo PROJECTS=\$(ls -d ~/projects 2>/dev/null || echo MISSING)"),
+            onLine = { out.appendLine(it) }, timeoutSec = 120,
+        )
+        return out.toString().trim()
+    }
+
+    /** Creates a tiny web project and serves it on localhost:5173 inside proot. */
+    suspend fun startDemoWeb(): String {
+        val cmd = "mkdir -p ~/projects/demo && printf '<h1>OpenRemote OK</h1>' > ~/projects/demo/index.html; " +
+            "cd ~/projects/demo && (nohup python3 -m http.server 5173 --bind 127.0.0.1 >/tmp/oc-web.log 2>&1 </dev/null &) ; " +
+            "sleep 2; curl -s http://127.0.0.1:5173 | head -1"
+        val out = StringBuilder()
+        runGuest(listOf("/bin/bash", "-lc", cmd), onLine = { out.appendLine(it) }, timeoutSec = 60)
+        return out.toString().trim().ifBlank { "Servidor iniciado en localhost:5173" }
+    }
+
     /** Command shown in Settings to push a finished project to the PC. */
     fun syncCommand(project: String = "mi-proyecto"): String =
         "cd ~/projects/$project && git remote add pc <usuario>@<pc>:~/projects/$project && git push -u pc main"

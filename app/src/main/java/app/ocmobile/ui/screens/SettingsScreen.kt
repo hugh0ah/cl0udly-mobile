@@ -456,7 +456,11 @@ private fun LocalEnvSettingsDialog(onDismiss: () -> Unit) {
                 }
             })
             Spacer(Modifier.height(8.dp))
+            Pill("Verificar entorno (node/npm/python)", { scope.launch { status = "Verificando…"; status = Graph.runtime.verifyWebEnv() } })
+            Spacer(Modifier.height(8.dp))
             Pill("Importar agente Orchestrator", { Graph.runtime.installOrchestratorAgent(); status = "Agente copiado a ~/.config/opencode/agents" })
+            Spacer(Modifier.height(8.dp))
+            Pill("Crear y servir proyecto web", { scope.launch { status = "Creando…"; status = Graph.runtime.startDemoWeb() } })
             Spacer(Modifier.height(8.dp))
             Pill("Previsualizar localhost:5173", {
                 onDismiss()
