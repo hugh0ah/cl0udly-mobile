@@ -25,13 +25,16 @@ class EventHub(private val api: OpenCodeApi, private val runtime: RuntimeControl
 
     val events = MutableSharedFlow<Event>(extraBufferCapacity = 1024)
     val connected = MutableStateFlow(false)
+    /** Bumped by the UI's "reconnect" action to restart the stream immediately. */
+    private val reconnectTick = MutableStateFlow(0)
+    fun reconnectNow() { reconnectTick.value++ }
     /** Grows on every (re)connect: subscribers must reload their state. */
     val generation = MutableStateFlow(0)
 
     fun start(scope: CoroutineScope) {
         scope.launch {
             // Connect to the local server when it runs, or to the selected remote device.
-            combine(runtime.state, Graph.devices.activeId) { s, d -> if (d.isNotEmpty()) "remote:$d" else if (s is RuntimeState.Running) "local" else "" }
+            combine(runtime.state, Graph.devices.activeId, reconnectTick) { s, d, _ -> if (d.isNotEmpty()) "remote:$d" else if (s is RuntimeState.Running) "local" else "" }
                 .distinctUntilChanged()
                 .collectLatest { target ->
                     if (target.isNotEmpty()) connectLoop() else connected.value = false

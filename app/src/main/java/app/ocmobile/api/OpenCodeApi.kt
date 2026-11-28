@@ -146,6 +146,14 @@ class OpenCodeApi(private val prefs: Prefs) {
         return o.str("version") ?: o.str("healthy")?.let { null } ?: "v2"
     }
 
+    /** Round-trip latency to the active server, for the connection card (ms). */
+    suspend fun latencyMs(): Long = withContext(Dispatchers.IO) {
+        val t = System.nanoTime()
+        http.newCall(request("/api/info").build()).execute().use { r ->
+            if (!r.isSuccessful) -1L else (System.nanoTime() - t) / 1_000_000
+        }
+    }
+
     /** Readiness for the local server: returns the version, throws when it is not answering. */
     suspend fun healthVersionOrThrow(): String? {
         val (code, text) = probeText(baseUrl, password, timeout = true, auth = Graph.devices.active()?.auth)

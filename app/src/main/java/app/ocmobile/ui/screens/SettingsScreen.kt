@@ -15,11 +15,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -34,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import app.ocmobile.Graph
+import app.ocmobile.data.FreeVoiceApi
 import app.ocmobile.runtime.RuntimeState
 import app.ocmobile.ui.Nav
 import app.ocmobile.ui.Route
@@ -79,6 +83,16 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
     var iconSheet by remember { mutableStateOf(false) }
     val hasGo = providers.any { it.id == "opencode-go" }
     val modelLabel = Graph.catalog.selectedLabel()
+    var latency by remember { mutableStateOf(-1L) }
+    var voiceApiDialog by remember { mutableStateOf(false) }
+    var localEnvDialog by remember { mutableStateOf(false) }
+    val sse by Graph.events.connected.collectAsState()
+    LaunchedEffect(Unit) {
+        while (true) {
+            latency = runCatching { Graph.api.latencyMs() }.getOrDefault(-1L)
+            delay(5000)
+        }
+    }
     val serverText = when (rt) {
         is RuntimeState.Running -> "Running · OpenCode ${(rt as RuntimeState.Running).version}"
         is RuntimeState.Starting -> "Starting…"
@@ -128,6 +142,26 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                     Pill("Connect", { nav.push(Route.Providers) })
                 }
             } else Spacer(Modifier.height(16.dp))
+
+            // Connection card inspired by the official app: waveform, latency, tunnel + live SSE.
+            Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(22.dp)).background(c.surface).border(1.dp, c.border, Oc.round(22.dp)).padding(20.dp)) {
+                Txt(if (Graph.devices.isRemote) "Conexión · túnel" else "Conexión · servidor local", size = 17.sp, weight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                Txt("${Graph.api.baseUrl}  ·  ${if (Graph.devices.isRemote) "Internet" else "Dispositivo"}", size = 13.sp, color = c.textDim, maxLines = 1)
+                Spacer(Modifier.height(10.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(8.dp).clip(Oc.pill).background(if (sse) c.ok else c.danger))
+                    Spacer(Modifier.width(10.dp))
+                    Txt("SSE ${if (sse) "en vivo" else "desconectado"}   ·   ${if (latency >= 0) "$latency ms" else "— ms"}", size = 14.sp, color = c.textDim)
+                    Spacer(Modifier.weight(1f))
+                    Pill("Reconectar", { Graph.events.reconnectNow() }, filled = false)
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+            SettingsGroup {
+                SettingsRow("Voz y APIs gratuitas", subtitle = if (prefs.voiceProvider.isBlank()) "Nativo de Android · sin clave" else FreeVoiceApi.label(prefs.voiceProvider), icon = Ic.Waveform, onClick = { voiceApiDialog = true })
+                SettingsRow("Entorno local Ubuntu", subtitle = "Web, proyectos y Orchestrator sin PC", icon = Ic.Server, onClick = { localEnvDialog = true })
+            }
+            Spacer(Modifier.height(16.dp))
 
             // Like in Claude: four short groups, the rest on nested screens.
             SettingsGroup {
@@ -200,6 +234,8 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
 
     if (dialog == "bug") BugDialog { dialog = null }
     if (dialog == "ttsVoice") VoicePickerDialog { dialog = null }
+    if (voiceApiDialog) VoiceApiSettingsDialog { voiceApiDialog = false }
+    if (localEnvDialog) LocalEnvSettingsDialog { localEnvDialog = false }
     when (dialog) {
         "voice" -> ChoiceDialog("Speech language", app.ocmobile.data.Speech.languages.map { Triple(it.first, it.second, null) }, prefs.speechLang, { prefs.speechLang = it }) { dialog = null }
         "color" -> ChoiceDialog("Color mode", listOf(Triple("system", "System", Ic.Phone), Triple("light", "Light", Ic.Sun), Triple("dark", "Dark", Ic.Moon)), prefs.colorMode, { prefs.colorMode = it }) { dialog = null }
@@ -356,6 +392,81 @@ private fun VoicePickerDialog(onDismiss: () -> Unit) {
                     tts?.let { it.voice = v; it.setPitch(1f); it.speak(sample, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "try") }
                 })
             }
+        }
+    }
+}
+
+/** Free API configuration for the direct voice assistant; the native engines work with no key. */
+@Composable
+private fun VoiceApiSettingsDialog(onDismiss: () -> Unit) {
+    val c = Oc.c
+    val prefs = Graph.prefs
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var picked by remember { mutableStateOf(prefs.voiceProvider) }
+    var key by remember { mutableStateOf(prefs.voiceApiKey) }
+    var endpoint by remember { mutableStateOf(prefs.voiceEndpoint) }
+    var result by remember { mutableStateOf("") }
+    Dialog(onDismissRequest = onDismiss) {
+        Column(Modifier.clip(Oc.round(28.dp)).background(c.bg).border(1.dp, c.border, Oc.round(28.dp)).padding(20.dp).verticalScroll(rememberScrollState())) {
+            Txt("Voz y APIs gratuitas", size = 21.sp, weight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+            Txt("El reconocimiento y la lectura nativos de Android son gratis. La clave es opcional: solo para el asistente directo.", size = 14.sp, color = c.textDim, modifier = Modifier.padding(top = 6.dp, bottom = 12.dp))
+            Pill("Nativo (sin clave)", { picked = ""; prefs.voiceProvider = "" }, filled = picked.isBlank())
+            Spacer(Modifier.height(8.dp))
+            FreeVoiceApi.providers.forEach { p ->
+                Pill(p.label, { picked = p.id; prefs.voiceProvider = p.id }, filled = picked == p.id)
+                Spacer(Modifier.height(6.dp))
+            }
+            if (picked.isNotBlank()) {
+                Spacer(Modifier.height(10.dp))
+                OcTextField(key, { key = it }, placeholder = "Clave API gratuita", password = true)
+                if (picked == "custom") OcTextField(endpoint, { endpoint = it }, placeholder = "https://…/v1/chat/completions")
+                Spacer(Modifier.height(10.dp))
+                Pill("Probar conexión", {
+                    scope.launch {
+                        result = "Comprobando…"
+                        prefs.voiceApiKey = key; prefs.voiceEndpoint = endpoint
+                        result = FreeVoiceApi.check(picked, key, endpoint)
+                    }
+                })
+                if (result.isNotBlank()) Txt(result, size = 14.sp, color = c.textDim, modifier = Modifier.padding(top = 8.dp))
+            }
+            Spacer(Modifier.height(12.dp))
+            Pill("Listo", onDismiss)
+        }
+    }
+}
+
+/** Local Ubuntu/web tooling, bundled Orchestrator agent and a one-tap sync command. */
+@Composable
+private fun LocalEnvSettingsDialog(onDismiss: () -> Unit) {
+    val c = Oc.c
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var status by remember { mutableStateOf("") }
+    Dialog(onDismissRequest = onDismiss) {
+        Column(Modifier.clip(Oc.round(28.dp)).background(c.bg).border(1.dp, c.border, Oc.round(28.dp)).padding(20.dp)) {
+            Txt("Entorno local Ubuntu", size = 21.sp, weight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+            Txt("Node.js, Vite, Python y Orchestrator funcionan en el móvil sin ordenador.", size = 14.sp, color = c.textDim, modifier = Modifier.padding(top = 6.dp, bottom = 12.dp))
+            Pill("Instalar herramientas web", {
+                scope.launch {
+                    status = "Instalando…"
+                    val code = Graph.runtime.installDevTools { status = it.take(90) }
+                    Graph.runtime.installOrchestratorAgent()
+                    status = if (code == 0) "Listo: ~/projects y Orchestrator instalados" else "Falló la instalación ($code)"
+                }
+            })
+            Spacer(Modifier.height(8.dp))
+            Pill("Importar agente Orchestrator", { Graph.runtime.installOrchestratorAgent(); status = "Agente copiado a ~/.config/opencode/agents" })
+            Spacer(Modifier.height(8.dp))
+            Pill("Previsualizar localhost:5173", {
+                onDismiss()
+                ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("http://localhost:5173")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+            })
+            Spacer(Modifier.height(8.dp))
+            Txt(Graph.runtime.syncCommand(), size = 13.sp, family = Oc.mono, color = c.textDim)
+            if (status.isNotBlank()) Txt(status, size = 14.sp, color = c.text, modifier = Modifier.padding(top = 8.dp))
+            Spacer(Modifier.height(12.dp))
+            Pill("Cerrar", onDismiss)
         }
     }
 }

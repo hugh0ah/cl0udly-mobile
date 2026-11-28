@@ -124,12 +124,21 @@ fun VoiceMode(sessionId: String?, forceCloud: Boolean = false, onClose: (String?
                 runCatching { chat.load() }
                 val before = chat.messages.size
                 Graph.chats.send(ctx, id, text, emptyList())
-                // wait for the agent to start and finish (the session status disappears when it's idle)
-                withTimeoutOrNull(15_000) { Graph.chats.statuses.first { it[id] != null } }
-                withTimeoutOrNull(10 * 60_000) { Graph.chats.statuses.first { it[id] == null } }
-                delay(300)
-                val reply = chat.messages.drop(before).lastOrNull { !it.info.isUser }
-                val answer = reply?.let { assistantText(it) }.orEmpty().ifBlank { reply?.info?.errorMessage.orEmpty() }
+                // Never depend only on SSE status: poll the authoritative message list so the
+                // assistant's answer always reaches the speaker, even if the stream dropped.
+                var answer = ""
+                val deadline = System.currentTimeMillis() + 120_000
+                while (System.currentTimeMillis() < deadline) {
+                    runCatching { chat.syncLive() }
+                    val reply = chat.messages.drop(before).lastOrNull { !it.info.isUser }
+                    val text = reply?.let { assistantText(it) }.orEmpty().ifBlank { reply?.info?.errorMessage.orEmpty() }
+                    if (text.isNotBlank() && (reply?.info?.time?.completed != null || chat.turnEnded)) { answer = text; break }
+                    delay(1200)
+                }
+                if (answer.isBlank()) {
+                    val reply = chat.messages.drop(before).lastOrNull { !it.info.isUser }
+                    answer = reply?.let { assistantText(it) }.orEmpty().ifBlank { reply?.info?.errorMessage.orEmpty() }
+                }
                 caption = answer
                 speak(answer)
             } catch (e: Exception) {

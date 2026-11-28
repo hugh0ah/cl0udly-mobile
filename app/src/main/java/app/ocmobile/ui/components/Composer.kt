@@ -241,7 +241,12 @@ fun ComposerHost(
                     }
                 },
                 plus = { IconBtn(Ic.Plus, { haptic(); state.showAdd = true }, size = 44.dp, bg = c.text.copy(alpha = 0.08f)) },
-                mic = { IconBtn(Ic.Mic, { haptic(); startDict() }, size = 44.dp, tint = c.text) },
+                mic = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (onVoice != null) IconBtn(Ic.Phone, { haptic(); onVoice() }, size = 44.dp, tint = c.text)
+                        IconBtn(Ic.Mic, { haptic(); startDict() }, size = 44.dp, tint = c.text)
+                    }
+                },
                 send = {
                     val bg by animateColorAsState(if (ready) readyCol ?: c.text else if (voice) sendCol ?: c.border else c.border, tween(120), label = "sendBg")
                     val ink = if (ready) (if (readyCol != null) androidx.compose.ui.graphics.Color.White else c.bg) else if (voice && sendCol != null) androidx.compose.ui.graphics.Color.White else c.text
@@ -282,6 +287,7 @@ fun ComposerHost(
                     cursorBrush = SolidColor(c.text), maxLines = 6, modifier = Modifier.fillMaxWidth(),
                 )
             }
+            if (onVoice != null) IconBtn(Ic.Phone, { haptic(); onVoice() }, size = 44.dp, tint = c.text)
             IconBtn(Ic.Mic, { haptic(); startDict() }, size = 44.dp, tint = c.text)
             Spacer(Modifier.width(4.dp))
             val ready = busy || state.canSend
@@ -359,6 +365,7 @@ fun ComposerHost(
             }
             if (Oc.claudeLike) Spacer(Modifier.weight(1f))
             // the mic is always at hand: add by voice to what's typed and send even while the agent works
+            if (onVoice != null) IconBtn(Ic.Phone, { haptic(); onVoice() }, size = 40.dp, bg = c.surfaceHigh, tint = c.textDim)
             IconBtn(Ic.Mic, { haptic(); startDict() }, size = 40.dp, bg = c.surfaceHigh, tint = c.textDim)
             Spacer(Modifier.width(8.dp))
             val ready = busy || state.canSend

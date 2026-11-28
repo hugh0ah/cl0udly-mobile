@@ -140,6 +140,10 @@ class Prefs(ctx: Context) {
     var speechLang by str("speech_lang", "")
     /** The reading voice by its engine name; empty picks the most natural one for the language. */
     var ttsVoice by str("tts_voice", "")
+    /** Optional free API for the direct voice assistant (empty = native Android STT/TTS only). */
+    var voiceProvider by str("voice_provider", "")
+    var voiceApiKey by str("voice_api_key", "")
+    var voiceEndpoint by str("voice_endpoint", "")
     var avatarPath by str("avatar_path", "")
 
     // Server

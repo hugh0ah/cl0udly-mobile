@@ -73,6 +73,7 @@ class RuntimeController(
             Vault.restore()
             installOpencode(OC_VERSION, OC_URL_OR(OC_VERSION), null)
             smokeTest()
+            installOrchestratorAgent()
 
             prefs.runtimeReady = true
             state.value = RuntimeState.Stopped
@@ -276,9 +277,25 @@ class RuntimeController(
 
     /** git, ripgrep and the like: without them the agent in Ubuntu is nearly useless. */
     suspend fun installDevTools(onLine: (String) -> Unit): Int {
-        val script = "apt-get update && apt-get install -y --no-install-recommends git ripgrep curl ca-certificates openssh-client unzip less nano python3 build-essential"
+        val script = "apt-get update && apt-get install -y --no-install-recommends git ripgrep curl ca-certificates openssh-client rsync unzip less nano python3 python3-pip nodejs npm build-essential && mkdir -p /root/projects /root/.config/opencode/agents /root/.opencode/agents"
         return runGuest(listOf("/bin/bash", "-lc", script), onLine = onLine)
     }
+
+    /** Copies the bundled Orchestrator agent into the phone's Ubuntu config so it works offline. */
+    fun installOrchestratorAgent() {
+        val text = runCatching { app.assets.open("agents/orchestrator.md").bufferedReader().use { it.readText() } }.getOrNull() ?: return
+        listOf("/root/.config/opencode/agents/orchestrator.md", "/root/.opencode/agents/orchestrator.md").forEach { guest ->
+            val f = paths.host(guest)
+            f.parentFile?.mkdirs()
+            f.writeText(text)
+        }
+        paths.host("/root/projects").mkdirs()
+        logLine("Orchestrator agent and ~/projects ready")
+    }
+
+    /** Command shown in Settings to push a finished project to the PC. */
+    fun syncCommand(project: String = "mi-proyecto"): String =
+        "cd ~/projects/$project && git remote add pc <usuario>@<pc>:~/projects/$project && git push -u pc main"
 
     fun resetRuntime() {
         Vault.save()
