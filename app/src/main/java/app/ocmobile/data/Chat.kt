@@ -16,6 +16,23 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 
+/** Small pure state machine used by the UI and by tests to replay a live turn. */
+internal data class LiveUi(val working: Boolean = false, val tools: List<String> = emptyList())
+
+internal fun reduceLive(state: LiveUi, type: String, props: JsonObject): LiveUi = when {
+    type == "session.execution.started" || type == "session.status" && props.obj("status")?.str("type") == "busy" -> state.copy(working = true)
+    type in setOf("session.execution.succeeded", "session.execution.failed", "session.execution.interrupted", "session.idle") -> state.copy(working = false)
+    type.startsWith("session.tool.") || type.startsWith("tool.") -> {
+        val name = v2ToolName(props) ?: return state
+        state.copy(tools = if (state.tools.lastOrNull() == name) state.tools else state.tools + name)
+    }
+    else -> state
+}
+
+/** v2 tool frames carry `name` (or a nested `tool`); v1 used a `tool` string. */
+internal fun v2ToolName(p: JsonObject): String? =
+    p.str("name") ?: p.obj("tool")?.str("name") ?: p.str("tool")?.substringBefore('(')
+
 /** Observable-independent accumulator: also used by unit tests to replay captured SSE frames. */
 internal class LiveTextBuffer {
     private val map = LinkedHashMap<Pair<String, String>, StringBuilder>()
@@ -48,6 +65,12 @@ class Chat(val id: String, private val api: OpenCodeApi) {
     /** Messages that came with the initial load: they need no appear animation. */
     val initialIds = HashSet<String>()
     var live = false
+    /** Immediate "Working" state, driven by the send action and cleared when the turn ends. */
+    var working by mutableStateOf(false)
+    /** Tool calls seen in this turn, shown as a collapsible block while they arrive. */
+    val tools = mutableStateListOf<String>()
+
+    fun beginLive() { working = true; tools.clear() }
 
     /** Shows a sent message right away, before the server confirms it. */
     /** Our message shown at once, before the server has it; with its pictures, so text and images arrive together. */
@@ -111,6 +134,7 @@ class Chat(val id: String, private val api: OpenCodeApi) {
             preserved.forEach(::insert)
             streaming.removeAll { id -> fresh.any { it.info.id == id } }
             initialIds.clear(); initialIds.addAll(fresh.map { it.id })
+            working = false
             live = true
             loadError = null
             runCatching { api.todos(id, directory) }.getOrNull()?.let { todos = parseTodos(it) }
@@ -186,6 +210,10 @@ class Chat(val id: String, private val api: OpenCodeApi) {
     }
 
     fun onEvent(type: String, props: JsonObject) {
+        val next = reduceLive(LiveUi(working, tools.toList()), type, props)
+        working = next.working
+        if (next.tools.size != tools.size) { tools.clear(); tools.addAll(next.tools) }
+        if (type.startsWith("session.tool.") || type.startsWith("tool.")) return
         if (type.startsWith("session.text.") || type.startsWith("session.reasoning.")) {
             v2Text(type, props)
             return

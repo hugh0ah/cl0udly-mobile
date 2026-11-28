@@ -49,7 +49,8 @@ class OpenCodeApi(private val prefs: Prefs) {
         .build()
 
     /** SSE client: the server sends a heartbeat every 10 s, so 30 s of silence means a dropped connection and we reconnect. */
-    val streamHttp: OkHttpClient = http.newBuilder().readTimeout(30, TimeUnit.SECONDS).pingInterval(20, TimeUnit.SECONDS).build()
+    /** SSE stays open indefinitely; ping keeps mobile/NAT links alive. */
+    val streamHttp: OkHttpClient = http.newBuilder().readTimeout(0, TimeUnit.MILLISECONDS).pingInterval(20, TimeUnit.SECONDS).build()
 
     /**
      * v2.4.2 accepts Basic auth (`opencode:<password-or-pairing-token>`). A device can also be
@@ -460,8 +461,13 @@ class OpenCodeApi(private val prefs: Prefs) {
 
     suspend fun patchConfig(patch: JsonObject): JsonObject = patchGlobalConfig(patch)
 
-    suspend fun agents(): List<AgentInfo> =
-        OcJson.decodeFromJsonElement(ListSerializer(AgentInfo.serializer()), call("GET", "/api/agent") ?: JsonArray(emptyList()))
+    /** v2 scopes agents to a project via `location[directory]`; fall back to the global list. */
+    suspend fun agents(directory: String? = null): List<AgentInfo> {
+        val el = if (directory.isNullOrBlank()) null else
+            runCatching { call("GET", "/api/agent", dir(directory)) }.getOrNull()
+        val chosen = el ?: call("GET", "/api/agent") ?: JsonArray(emptyList())
+        return OcJson.decodeFromJsonElement(ListSerializer(AgentInfo.serializer()), chosen)
+    }
 
     suspend fun commands(): List<NamedItem> =
         OcJson.decodeFromJsonElement(ListSerializer(NamedItem.serializer()), call("GET", "/api/command") ?: JsonArray(emptyList()))

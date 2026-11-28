@@ -13,6 +13,8 @@ import kotlinx.coroutines.launch
 class Catalog(private val api: OpenCodeApi, private val prefs: Prefs, private val events: EventHub) {
     val providers = MutableStateFlow<List<ProviderInfo>>(emptyList())
     val agents = MutableStateFlow<List<AgentInfo>>(emptyList())
+    /** Agents with mode "subagent" appear only in the Subagents picker, never in Mode. */
+    val subagents = MutableStateFlow<List<AgentInfo>>(emptyList())
     /** Commands and skills for the "/" menu in the input. */
     val commands = MutableStateFlow<List<app.ocmobile.api.NamedItem>>(emptyList())
     val loaded = MutableStateFlow(false)
@@ -29,9 +31,10 @@ class Catalog(private val api: OpenCodeApi, private val prefs: Prefs, private va
             defaults = r.default
             loaded.value = true
         }
-        // Show every visible agent the PC exposes (build, plan, Wheels, Orquestador,
-        // subagents too) — mode is a capability, not a reason to hide an agent.
-        runCatching { agents.value = visibleAgents(api.agents()) }
+        // Ask for the PC project's own agents, then split modes from subagents.
+        val all = runCatching { visibleAgents(api.agents(prefs.currentDir.takeIf { it.isNotBlank() })) }.getOrDefault(emptyList())
+        agents.value = modeAgents(all)
+        subagents.value = subAgents(all)
         runCatching { commands.value = api.commands().sortedWith(compareBy({ if (it.source == "skill") 0 else 1 }, { it.name })) }
         ensureSelection()
     }
@@ -72,5 +75,13 @@ class Catalog(private val api: OpenCodeApi, private val prefs: Prefs, private va
     }
 }
 
-/** Pure and testable: every visible agent is selectable, whatever its mode. */
+/** Pure and testable: every visible agent is known, whatever its mode. */
 internal fun visibleAgents(list: List<AgentInfo>): List<AgentInfo> = list.filter { !it.hidden }
+
+/** Modes shown in the Mode picker: primary/all agents (build, plan, orchestrator, custom ones). */
+internal fun modeAgents(list: List<AgentInfo>): List<AgentInfo> =
+    visibleAgents(list).filter { it.mode == "primary" || it.mode == "all" || it.mode.isBlank() }
+
+/** Helpers live only in the Subagents picker. */
+internal fun subAgents(list: List<AgentInfo>): List<AgentInfo> =
+    visibleAgents(list).filter { it.mode == "subagent" }

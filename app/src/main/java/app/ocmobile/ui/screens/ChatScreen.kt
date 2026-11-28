@@ -16,9 +16,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -109,6 +111,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
     var stick by remember { mutableStateOf(true) }
     var voice by remember { mutableStateOf(false) }
     var sendingNow by remember { mutableStateOf(false) }
+    var toolsOpen by remember { mutableStateOf(false) }
     // what you were typing stays with the chat (across leaving it and closing the app) until you send or erase it
     LaunchedEffect(id) {
         (Graph.chats.drafts.remove(id) ?: Graph.prefs.draft(id).takeIf { it.isNotEmpty() })?.let { state.text = it }
@@ -216,12 +219,53 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
     }
     val selBar = remember { app.ocmobile.ui.components.ChatTextToolbar() }
     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalUriHandler provides uris) {
-    // the messages run under the top bar and the input, which float over them half see-through:
-    // no edge the text stops at, and the padding keeps the first and last lines clear of both
+    // Solid top bar in a Scaffold: messages start below it and never scroll under the title.
     val dens = androidx.compose.ui.platform.LocalDensity.current
-    var topPad by remember { mutableStateOf(0.dp) }
+    val topPad = 0.dp
     var bottomPad by remember { mutableStateOf(0.dp) }
-    Box(Modifier.fillMaxSize().lookBackdrop().imePadding()) {
+    val connected by Graph.events.connected.collectAsState()
+    androidx.compose.material3.Scaffold(
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        topBar = {
+            Column(Modifier.fillMaxWidth().background(c.bg).statusBarsPadding()) {
+                Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (incognito) IconBtn(Ic.Close, { nav.pop() }) else app.ocmobile.ui.components.MenuBtn(onMenu)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Txt(session?.displayTitle ?: "New chat", size = 17.sp, weight = FontWeight.SemiBold, maxLines = 1)
+                        Txt(session?.directory?.substringAfterLast('/')?.takeIf { it.isNotBlank() } ?: "this phone", size = 12.sp, color = c.textDim, maxLines = 1)
+                    }
+                    Box(Modifier.size(8.dp).clip(CircleShape).background(if (connected) c.ok else c.textDim))
+                    Spacer(Modifier.width(10.dp))
+                    Box(Modifier.clip(Oc.pill).background(c.surfaceHigh).clickable { state.showModel = true }.padding(horizontal = 12.dp, vertical = 8.dp)) { Txt("Model", size = 13.sp) }
+                    Spacer(Modifier.width(8.dp))
+                    Box(Modifier.clip(Oc.pill).background(c.surfaceHigh).clickable { state.showModel = true; state.showAgent = true }.padding(horizontal = 12.dp, vertical = 8.dp)) { Txt("Mode", size = 13.sp) }
+                    Spacer(Modifier.width(8.dp))
+                    app.ocmobile.ui.components.UsageRing(chat, nav)
+                    if (!incognito) Box {
+                        IconBtn(Ic.More, { menu = true })
+                        if (menu) ChatMenu(
+                            onDismiss = { menu = false },
+                            items = listOfNotNull(
+                                MenuItem("Rename", Ic.Edit) { rename = true },
+                                MenuItem(if (id in pinned) "Unpin" else "Pin", Ic.Pin) { Graph.prefs.togglePin(id) },
+                                if (Graph.prefs.memoryEnabled) MenuItem(if (Graph.prefs.memoryOn(id)) "Turn off memory here" else "Turn on memory here", Ic.Sparkle) {
+                                    hub.setChatMemory(id, !Graph.prefs.memoryOn(id))
+                                } else null,
+                                MenuItem("Timeline", Ic.Clock) { showTimeline = true },
+                                MenuItem("Changes", Ic.Diff) { showDiff = true },
+                                MenuItem("Fork", Ic.Branch) { scope.launch { runCatching { Graph.api.forkSession(id, chat.directory, null) }.getOrNull()?.let { nav.openChat(it.id) } } },
+                                MenuItem("Compact context", Ic.Scroll) { scope.launch { runCatching { Graph.api.summarize(id, chat.directory, Graph.prefs.providerId, Graph.prefs.modelId) } } },
+                                MenuItem("Archive", Ic.Archive) { scope.launch { runCatching { Graph.api.archiveSession(id, chat.directory) }; nav.pop() } },
+                                MenuItem("Delete", Ic.Trash, danger = true) { confirmDelete = true },
+                            ),
+                        )
+                    }
+                }
+            }
+        },
+    ) { inner ->
+    Box(Modifier.fillMaxSize().padding(inner).lookBackdrop().imePadding()) {
         Box(Modifier.fillMaxSize()) {
             if (chat.loading && chat.messages.isEmpty()) {
                 // the shape of a conversation while it loads: a short question on the right, a reply under it
@@ -280,10 +324,27 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                                 Spacer(Modifier.width(10.dp))
                                 Txt(if (outcome.ok) "Done" else "That didn't work", size = 15.sp, color = c.textDim)
                             }
-                            if (busy) app.ocmobile.ui.components.ThinkingIndicator(
-                                if (statuses[id] == "retry") app.ocmobile.ui.components.Work.Wait else workKind(chat.messages.lastOrNull()),
-                                Modifier.padding(vertical = 4.dp),
-                            )
+                            if (busy || chat.working) {
+                                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
+                                    app.ocmobile.ui.components.Spinner(16.dp)
+                                    Spacer(Modifier.width(10.dp))
+                                    Txt("Working", size = 14.sp, color = c.textDim)
+                                }
+                                app.ocmobile.ui.components.ThinkingIndicator(
+                                    if (statuses[id] == "retry") app.ocmobile.ui.components.Work.Wait else workKind(chat.messages.lastOrNull()),
+                                    Modifier.padding(vertical = 2.dp),
+                                )
+                            }
+                            if (chat.tools.isNotEmpty()) {
+                                Txt(
+                                    "${chat.tools.size} ${if (chat.tools.size == 1) "tool used" else "tools used"} ›",
+                                    Modifier.clip(Oc.round(8.dp)).clickable { toolsOpen = !toolsOpen }.padding(vertical = 6.dp),
+                                    size = 14.sp, color = c.accent,
+                                )
+                                if (toolsOpen) chat.tools.forEach { name ->
+                                    Txt("• $name", Modifier.padding(start = 12.dp).padding(vertical = 2.dp), size = 13.sp, color = c.textDim)
+                                }
+                            }
                             // while the agent works you can go play with the mascot
                             if (busy && Oc.look.id == "cloud") Txt(
                                 "Play with OpenRemote while you wait ›", size = 13.sp, color = c.textDim,
@@ -312,61 +373,13 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                 }
             }
         }
-        // the top darkens the messages that go under it, fading out a little below the bar instead of a hard edge
-        val shade = c.bg
-        Box(
-            Modifier.align(Alignment.TopCenter).fillMaxWidth().onSizeChanged { topPad = with(dens) { it.height.toDp() } }
-                .drawBehind {
-                    val h = size.height + 36.dp.toPx()
-                    drawRect(
-                        androidx.compose.ui.graphics.Brush.verticalGradient(
-                            0f to shade.copy(alpha = 0.92f), 0.55f to shade.copy(alpha = 0.75f), 1f to shade.copy(alpha = 0f), endY = h,
-                        ),
-                        size = androidx.compose.ui.geometry.Size(size.width, h),
-                    )
-                },
-        ) {
-            TopBar(
-                title = null,
-                left = { Row(verticalAlignment = Alignment.CenterVertically) { if (incognito) IconBtn(Ic.Close, { nav.pop() }) else app.ocmobile.ui.components.MenuBtn(onMenu); app.ocmobile.ui.components.TopModelPill(state) } },
-                right = {
-                    app.ocmobile.ui.components.UsageRing(chat, nav)
-                    if (!incognito) {
-                        // no title over the chat: rename, pin, memory, changes, fork, compact, archive and delete live here
-                        Box {
-                            // the same round button as the usage ring next to it, so the two sit as a pair
-                            if (Oc.look.id == "kimi" || Oc.look.id == "cloud") {
-                                Spacer(Modifier.width(8.dp))
-                                Box(
-                                    Modifier.size(48.dp).clip(CircleShape).background(c.surfaceHigh.copy(alpha = 0.7f)).border(1.dp, c.border, CircleShape).tap { menu = true },
-                                    contentAlignment = Alignment.Center,
-                                ) { Ico(Ic.More, size = 22.dp) }
-                            } else IconBtn(Ic.More, { menu = true })
-                            if (menu) ChatMenu(
-                                onDismiss = { menu = false },
-                                items = listOfNotNull(
-                                    MenuItem("Rename", Ic.Edit) { rename = true },
-                                    MenuItem(if (id in pinned) "Unpin" else "Pin", Ic.Pin) { Graph.prefs.togglePin(id) },
-                                    if (!Graph.prefs.memoryEnabled) null else Graph.prefs.memoryOn(id).let { on ->
-                                        MenuItem(if (on) "Turn off memory here" else "Turn on memory here", Ic.Sparkle) {
-                                            hub.setChatMemory(id, !on)
-                                            hub.toasts.tryEmit(if (!on) "Memory is on in this chat" else "This chat won't read or save memory")
-                                        }
-                                    },
-                                    MenuItem("Timeline", Ic.Clock) { showTimeline = true },
-                                    MenuItem("Changes", Ic.Diff) { showDiff = true },
-                                    MenuItem("Fork", Ic.Branch) { scope.launch { runCatching { Graph.api.forkSession(id, chat.directory, null) }.getOrNull()?.let { nav.openChat(it.id) } } },
-                                    MenuItem("Compact context", Ic.Scroll) { scope.launch { runCatching { Graph.api.summarize(id, chat.directory, Graph.prefs.providerId, Graph.prefs.modelId) } } },
-                                    MenuItem("Archive", Ic.Archive) { scope.launch { runCatching { Graph.api.archiveSession(id, chat.directory) }; nav.pop() } },
-                                    MenuItem("Delete", Ic.Trash, danger = true) { confirmDelete = true },
-                                ),
-                            )
-                        }
-                    }
-                },
-            )
-        }
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().onSizeChanged { bottomPad = with(dens) { it.height.toDp() } }) {
+            // active background sessions / shells, like the official app's "1 shell" chip
+            val others by remember(statuses) { mutableStateOf(statuses.count { (k, v) -> k != id && (v == "busy" || v == "retry") }) }
+            if (others > 0) Txt(
+                "$others shell", Modifier.padding(horizontal = 24.dp, vertical = 4.dp).clip(Oc.pill).background(c.surfaceHigh).padding(horizontal = 12.dp, vertical = 4.dp),
+                size = 13.sp, color = c.textDim,
+            )
             // the chat's own requests first, then its helpers' (they would wait unseen otherwise)
             val allS by hub.allSessions.collectAsState()
             val myPerm = perms.firstOrNull { it.sessionID == id } ?: perms.firstOrNull { p -> allS[p.sessionID]?.parentID == id }
@@ -419,6 +432,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                 )
             }
         }
+    }
     }
 
     app.ocmobile.ui.components.SelectionBarHost(

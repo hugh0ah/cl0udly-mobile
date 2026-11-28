@@ -17,6 +17,7 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 /** One global SSE connection to v2's `/api/event` (v1 used `/global/event`). */
 class EventHub(private val api: OpenCodeApi, private val runtime: RuntimeController) {
@@ -51,7 +52,14 @@ class EventHub(private val api: OpenCodeApi, private val runtime: RuntimeControl
     }
 
     private suspend fun stream(onOpen: () -> Unit) {
-        val call = api.streamHttp.newCall(api.request("/api/event").header("Accept", "text/event-stream").build())
+        // Explicit identity avoids proxy/tunnel buffering; no-cache and the location keep the
+        // stream pinned to the same project as the rest of the app's requests.
+        val directory = Graph.prefs.currentDir.takeIf { it.isNotBlank() }
+        val call = api.streamHttp.newCall(api.request("/api/event", mapOf("location[directory]" to directory))
+            .header("Accept", "text/event-stream")
+            .header("Cache-Control", "no-cache")
+            .header("Accept-Encoding", "identity")
+            .build())
         val handle = currentCoroutineContext().job.invokeOnCompletion { call.cancel() }
         try {
             call.execute().use { r ->
@@ -59,12 +67,17 @@ class EventHub(private val api: OpenCodeApi, private val runtime: RuntimeControl
                 onOpen()
                 connected.value = true
                 generation.value++
+                // Compose reads these events as state; emit them on the Main dispatcher so every
+                // delta is painted in the same frame it arrives, regardless of OkHttp's thread.
+                suspend fun onFrame(json: String) {
+                    withContext(Dispatchers.Main.immediate) { parseEvent(json)?.let(events::tryEmit) }
+                }
                 val src = r.body.source()
                 val data = StringBuilder()
                 while (true) {
                     val line = src.readUtf8Line() ?: break
                     if (line.isEmpty()) {
-                        if (data.isNotEmpty()) { dispatch(data.toString()); data.setLength(0) }
+                        if (data.isNotEmpty()) { onFrame(data.toString()); data.setLength(0) }
                     } else if (line.startsWith("data:")) {
                         data.append(line.removePrefix("data:").removePrefix(" "))
                     }
@@ -73,12 +86,6 @@ class EventHub(private val api: OpenCodeApi, private val runtime: RuntimeControl
         } finally { handle.dispose() }
     }
 
-    /**
-     * v2: `{"id":…,"type":"session.text.delta","data":{…},"location":{"directory":…}}`.
-     * v1: `{"directory":…,"payload":{"type":…,"properties":{…}}}`.
-     * Both are normalised to one [Event] so the UI code stays version-agnostic.
-     */
-    private fun dispatch(json: String) { parseEvent(json)?.let(events::tryEmit) }
 }
 
 /**
@@ -90,7 +97,13 @@ internal fun parseEvent(json: String): EventHub.Event? {
     val v1 = o.obj("payload")
     val payload = v1 ?: o
     val type = payload.str("type") ?: return null
-    val props = v1?.obj("properties") ?: o.obj("data") ?: payload.obj("properties") ?: JsonObject(emptyMap())
+    var props = v1?.obj("properties") ?: o.obj("data") ?: payload.obj("properties") ?: JsonObject(emptyMap())
+    // v2 puts sessionID inside `data`; older/other frames put it at the root or in `properties`.
+    if (props.str("sessionID") == null) {
+        (o.str("sessionID") ?: payload.str("sessionID"))?.let { sid ->
+            props = JsonObject(props.toMap() + ("sessionID" to JsonPrimitive(sid)))
+        }
+    }
     val dir = o.str("directory")
         ?: o.obj("location")?.str("directory")
         ?: payload.obj("location")?.str("directory")

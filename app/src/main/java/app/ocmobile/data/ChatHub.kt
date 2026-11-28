@@ -380,7 +380,8 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             ruled[sessionId] = ruleKey
         }
         val localId = if (keepParts.isEmpty()) chat(sessionId).addLocalUser(text, atts) else null
-        // Show the assistant bubble immediately, before the first SSE delta arrives.
+        // Show the "Working" indicator and the assistant bubble immediately, before the first delta.
+        chat(sessionId).beginLive()
         val streamId = chat(sessionId).addLocalAssistant()
         val text = expandSlash(text)
         // fresh memory goes into the instructions before the request (the agent may have changed it in the last reply)
@@ -414,6 +415,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         } catch (e: Exception) {
             localId?.let { chat(sessionId).dropLocal(it) }
             chat(sessionId).dropLocal(streamId)
+            chat(sessionId).working = false
             throw e
         }
     }

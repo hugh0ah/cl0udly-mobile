@@ -106,6 +106,7 @@ class ComposerState {
     val attachments = mutableStateListOf<Attachment>()
     var showAdd by mutableStateOf(false)
     var showModel by mutableStateOf(false)
+    var showAgent by mutableStateOf(false)
     val canSend get() = text.isNotBlank() || attachments.isNotEmpty()
     fun clear() { text = ""; attachments.clear() }
 }
@@ -422,7 +423,11 @@ fun ComposerHost(
     }
     var allModels by remember { mutableStateOf(false) }
     if (state.showModel && look.kimiLike && !allModels) KimiModelPanel(onDismiss = { state.showModel = false }, onMore = { allModels = true }, onTeam = { state.showModel = false; nav.push(Route.Team) })
-    else if (state.showModel) ModelSheet(onDismiss = { state.showModel = false; allModels = false }, start = if (allModels) "all" else "main", onTeam = { state.showModel = false; allModels = false; nav.push(Route.Team) })
+    else if (state.showModel) ModelSheet(
+        onDismiss = { state.showModel = false; state.showAgent = false; allModels = false },
+        start = if (state.showAgent) "agent" else if (allModels) "all" else "main",
+        onTeam = { state.showModel = false; state.showAgent = false; allModels = false; nav.push(Route.Team) },
+    )
 }
 
 /**

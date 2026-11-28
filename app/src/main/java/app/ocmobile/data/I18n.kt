@@ -74,6 +74,7 @@ object I18n {
         "Ubuntu 24\\.04 \\(proot\\) · 127\\.0\\.0\\.1:(\\d+)" to "Ubuntu 24.04 (proot) · 127.0.0.1:$1",
         "best (\\d+)  ·  (.+)" to "mejor $1 · $2", "(\\d+) pages" to "$1 páginas",
         "Edited (.+) · \\+(\\d+) −(\\d+)" to "Editado $1 · +$2 −$3",
+        "1 tool used ›" to "1 herramienta utilizada ›", "(\\d+) tools used ›" to "$1 herramientas utilizadas ›",
     ).map { (a, b) -> Regex("^$a$") to b }
 
     private val cache = object : LinkedHashMap<String, String>(256, 0.75f, true) {

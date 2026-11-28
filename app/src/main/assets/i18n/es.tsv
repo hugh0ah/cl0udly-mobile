@@ -843,3 +843,8 @@ Allow	Permitir
 Remote devices → Add device\n→ Scan QR code	Dispositivos remotos → Añadir dispositivo\n→ Escanear QR
 Come on in —\nwelcome to my dev environment!	¡Entra!\nBienvenido a mi entorno de desarrollo
 Try: “remind me in 20 minutes to stretch”, “take a photo of the board and turn it into notes”, “save the report to Downloads”.\n\nCamera, alarm, clipboard and links work while the app is open: Android doesn't let apps do that from the background.	Prueba: «recuérdame estirar en 20 minutos», «haz una foto de la pizarra y conviértela en notas», «guarda el informe en Descargas».\n\nCámara, alarma, portapapeles y enlaces funcionan con la app abierta: Android no lo permite en segundo plano.
+Trabajando	Trabajando
+tools used	herramientas utilizadas
+shell	shell
+shells	shells
+Subagents	Subagentes
