@@ -16,6 +16,10 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 
+/** The 1.5 s poll ends the Working state only when the server has a finished assistant reply. */
+internal fun shouldEndWorking(hasAssistantText: Boolean, turnComplete: Boolean): Boolean =
+    hasAssistantText && turnComplete
+
 /** Small pure state machine used by the UI and by tests to replay a live turn. */
 internal data class LiveUi(val working: Boolean = false, val tools: List<String> = emptyList())
 
@@ -114,6 +118,31 @@ class Chat(val id: String, private val api: OpenCodeApi) {
     fun truncateFrom(messageId: String) {
         val at = find(messageId)?.info?.time?.created ?: Long.MAX_VALUE
         messages.removeAll { it.info.time.created >= at }
+    }
+
+    /**
+     * Polling fallback: merge the server's authoritative history into the live UI without
+     * wiping an in-flight stream. Returns (hasAssistantText, turnComplete).
+     */
+    suspend fun syncLive(): Pair<Boolean, Boolean> {
+        val list = api.messages(id, directory, 200)
+        var hasText = false
+        var complete = false
+        for (m in list) {
+            if (!m.info.isUser && m.parts.any { it.type == "text" && it.text.isNotBlank() }) hasText = true
+            if (!m.info.isUser && m.info.time.completed != null) complete = true
+            val existing = find(m.info.id)
+            if (existing == null) {
+                val cm = ChatMessage(m.info.id, m.info)
+                cm.parts.addAll(m.parts)
+                insert(cm)
+            } else {
+                m.parts.forEach(existing::upsertPart)
+                if (existing.info.time.completed != m.info.time.completed) existing.info = m.info
+            }
+        }
+        if (hasText) messages.removeAll { it.id.startsWith("zzzz-stream-") }
+        return hasText to complete
     }
 
     suspend fun load() {

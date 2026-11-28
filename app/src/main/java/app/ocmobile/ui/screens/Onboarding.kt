@@ -107,7 +107,7 @@ fun Onboarding() {
 
     // The local environment installs in parallel with the tour, unless the user only wants
     // to connect to a computer: remote mode must never force a binary download.
-    LaunchedEffect(Unit) { if (rt is RuntimeState.NotInstalled && !prefs.remoteOnly) Graph.scope.launch { Graph.runtime.install() } }
+    LaunchedEffect(Unit) { if (rt is RuntimeState.NotInstalled && !prefs.remoteOnly) app.ocmobile.runtime.InstallService.start(ctx) }
 
     fun go(to: Int) { forward = to > step; step = to.coerceIn(0, STEPS.lastIndex) }
     var entering by remember { mutableStateOf<String?>(null) }
@@ -357,7 +357,7 @@ private fun AccountStep(rt: RuntimeState, chosen: String?, onPick: (String) -> U
         }
         if (rt is RuntimeState.InstallFailed) {
             Txt(rt.message, Modifier.padding(horizontal = 24.dp, vertical = 16.dp), size = 14.sp, color = c.danger, lineHeight = 20.sp)
-            Box(Modifier.padding(horizontal = 24.dp).fillMaxWidth().height(50.dp).clip(Oc.pill).border(1.dp, c.border, Oc.pill).tap { Graph.scope.launch { Graph.runtime.install() } }, contentAlignment = Alignment.Center) {
+            Box(Modifier.padding(horizontal = 24.dp).fillMaxWidth().height(50.dp).clip(Oc.pill).border(1.dp, c.border, Oc.pill).tap { app.ocmobile.runtime.InstallService.start(app.ocmobile.Graph.app) }, contentAlignment = Alignment.Center) {
                 Txt("Retry setup", size = 16.sp)
             }
         } else if (chosen != null && !ready) {

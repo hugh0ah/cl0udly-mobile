@@ -37,7 +37,7 @@ object Updater {
     const val REPO = "hugh0ah/cl0udly-mobile"
     private const val EVERY_MS = 6 * 60 * 60 * 1000L
 
-    data class Release(val tag: String, val name: String, val notes: String, val apkUrl: String, val size: Long, val page: String, val version: String)
+    data class Release(val tag: String, val name: String, val notes: String, val apkUrl: String, val size: Long, val page: String, val version: String, val build: Int)
 
     sealed interface State {
         data object Idle : State
@@ -69,7 +69,7 @@ object Updater {
             state.value = runCatching { withContext(Dispatchers.IO) { latest() } }.fold(
                 onSuccess = { r ->
                     Graph.prefs.updateCheckedAt = System.currentTimeMillis()
-                    if (r != null && compare(r.version, current) > 0) State.Available(r) else State.UpToDate
+                    if (r != null && isNewer(r.build, BuildConfig.VERSION_CODE)) State.Available(r) else State.UpToDate
                 },
                 onFailure = { State.Failed(it.message ?: "Could not reach GitHub") },
             )
@@ -92,19 +92,28 @@ object Updater {
                 ?.firstOrNull { val n = it.str("name"); n.endsWith(".apk") && !n.contains("-armv7") } ?: return@mapNotNull null
             val tag = o.str("tag_name")
             val name = o.str("name").ifBlank { tag }
+            val build = buildOf(name)
             Release(
                 tag = tag, name = name, notes = o.str("body"),
                 apkUrl = apk.str("browser_download_url"), size = apk["size"]?.jsonPrimitive?.long ?: 0, page = o.str("html_url"),
-                // CI publishes tag "latest" with a titled release; compare the version in the title.
-                version = versionOf(name, tag),
+                version = versionOf(name, tag) + if (build > 0) "-b$build" else "",
+                build = build,
             )
         }.maxWithOrNull { a, b -> compare(a.tag, b.tag) }
     }
 
     private fun JsonObject.str(k: String) = this[k]?.jsonPrimitive?.content.orEmpty()
 
+    /** "OpenRemote v2.4.2 (Build #123)" → 123; pure so tests can verify the version scheme. */
+    internal fun buildOf(name: String): Int =
+        Regex("""Build\s*#(\d+)""", RegexOption.IGNORE_CASE).find(name)?.groupValues?.get(1)?.toIntOrNull() ?: 0
+
+    /** CI versionCode is 24200 + run number; compare numerically, not by display string. */
+    internal fun isNewer(releaseBuild: Int, currentCode: Int): Boolean =
+        releaseBuild > 0 && 24200 + releaseBuild > currentCode
+
     /** "OpenRemote 2.4.2" / "v2.4.2" → "2.4.2"; a release without a version keeps its tag. */
-    private fun versionOf(name: String, tag: String): String {
+    internal fun versionOf(name: String, tag: String): String {
         val pattern = Regex("""(\d+\.\d+(?:\.\d+)?)""")
         return pattern.find(name)?.value ?: pattern.find(tag)?.value ?: tag
     }

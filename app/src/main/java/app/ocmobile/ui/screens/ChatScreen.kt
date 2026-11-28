@@ -71,6 +71,7 @@ import app.ocmobile.ui.components.rememberComposerState
 import app.ocmobile.ui.theme.Ic
 import app.ocmobile.ui.theme.Oc
 import app.ocmobile.ui.theme.lookBackdrop
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -124,7 +125,26 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
 
     LaunchedEffect(id) {
         if (chat.directory == null) chat.directory = hub.session(id)?.directory
+        // Adopt the agent this session is already using on the PC (e.g. orchestrator);
+        // never silently fall back to "build" when sending from the phone.
+        val agent = app.ocmobile.data.resolvedAgent(hub.session(id)?.agent, Graph.prefs.agent)
+        if (Graph.prefs.agent != agent) Graph.prefs.agent = agent
         chat.load()
+    }
+
+    // Absolute anti-stall guarantee: while Working, poll the authoritative history every 1.5 s.
+    // SSE may drop on a mobile network; this loop still paints the reply and ends the turn.
+    LaunchedEffect(id) {
+        while (true) {
+            delay(1500)
+            if (!chat.working && !sendingNow) continue
+            val (hasText, complete) = runCatching { chat.syncLive() }.getOrDefault(false to false)
+            if (app.ocmobile.data.shouldEndWorking(hasText, complete)) {
+                chat.working = false
+                sendingNow = false
+                hub.statuses.value = hub.statuses.value - id
+            }
+        }
     }
 
     // An incognito session disappears when the screen closes.

@@ -366,6 +366,9 @@
         <service
             android:name=".runtime.ServerService"
             android:exported="false" />
+        <service
+            android:name=".runtime.InstallService"
+            android:exported="false" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

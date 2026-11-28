@@ -466,7 +466,9 @@ class OpenCodeApi(private val prefs: Prefs) {
         val el = if (directory.isNullOrBlank()) null else
             runCatching { call("GET", "/api/agent", dir(directory)) }.getOrNull()
         val chosen = el ?: call("GET", "/api/agent") ?: JsonArray(emptyList())
-        return OcJson.decodeFromJsonElement(ListSerializer(AgentInfo.serializer()), chosen)
+        val fromApi = OcJson.decodeFromJsonElement(ListSerializer(AgentInfo.serializer()), chosen)
+        val custom = parseConfigAgents(call("GET", "/api/config") ?: JsonArray(emptyList()))
+        return fromApi + custom.filterNot { a -> fromApi.any { it.key == a.key } }
     }
 
     suspend fun commands(): List<NamedItem> =
@@ -528,6 +530,27 @@ class OpenCodeApi(private val prefs: Prefs) {
  * `/api/provider` → `{"data":[{"id","name","activation"…}]}`,
  * `/api/model` → `{"data":[{"id","providerID","name","capabilities":{"input":["text","image"]},…}]}`.
  */
+/** Custom agents declared in `opencode.json` (global or project) can be absent from `/api/agent`. */
+internal fun parseConfigAgents(el: JsonElement): List<AgentInfo> {
+    val arr = el as? JsonArray ?: (el as? JsonObject)?.get("data") as? JsonArray ?: JsonArray(emptyList())
+    val out = LinkedHashMap<String, AgentInfo>()
+    arr.forEach { e ->
+        val doc = (e as? JsonObject)?.obj("info") ?: return@forEach
+        val map = (doc["agents"] as? JsonObject ?: doc["agent"] as? JsonObject) ?: return@forEach
+        map.forEach { (id, value) ->
+            val o = value as? JsonObject ?: return@forEach
+            out.putIfAbsent(id, AgentInfo(
+                name = o.str("name")?.takeIf { it.isNotBlank() } ?: id,
+                description = o.str("description"),
+                mode = o.str("mode")?.takeIf { it.isNotBlank() } ?: "primary",
+                hidden = o.bool("hidden") == true,
+                id = id,
+            ))
+        }
+    }
+    return out.values.toList()
+}
+
 internal fun parseV2Models(el: JsonElement): List<ModelInfo> =
     (el as? JsonArray ?: (el as? JsonObject)?.get("data") as? JsonArray ?: JsonArray(emptyList())).mapNotNull { e ->
         val o = e as? JsonObject ?: return@mapNotNull null

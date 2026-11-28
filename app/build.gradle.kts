@@ -15,14 +15,29 @@ android {
         // and with targetSdk >= 29 Android forbids exec from app_data_file (same as Termux).
         // The APK is distributed as a file, not through Play.
         targetSdk = 28
-        versionCode = 242
-        versionName = "2.4.2"
+        // CI stamps every build with its run number so updates are incremental and never reuse a name.
+        val ciRun = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0
+        versionCode = if (ciRun > 0) 24200 + ciRun else 242
+        versionName = if (ciRun > 0) "2.4.2-b$ciRun" else "2.4.2"
         // -Pabi=armeabi-v7a: a build for 32-bit phones without proot, it only connects to a computer
         ndk { abiFilters += (findProperty("abi") as String? ?: "arm64-v8a") }
     }
 
     // targetSdk 28: see above; not an error for an APK outside Play
     lint { disable += "ExpiredTargetSdkVersion" }
+
+    // Persistent CI signing: same certificate on every build => installs as an update, no uninstall.
+    signingConfigs {
+        create("ci") {
+            val path = System.getenv("SIGNING_KEYSTORE_PATH")
+            if (!path.isNullOrBlank()) {
+                storeFile = file(path)
+                storePassword = System.getenv("SIGNING_STORE_PASSWORD")
+                keyAlias = System.getenv("SIGNING_KEY_ALIAS")
+                keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
+            }
+        }
+    }
 
     buildTypes {
         debug {
@@ -32,8 +47,9 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // No own key yet: sign with the debug key so the APK installs on the phone.
-            signingConfig = signingConfigs.getByName("debug")
+            // CI uses the persistent keystore from secrets; local builds fall back to debug signing.
+            signingConfig = if (System.getenv("SIGNING_KEYSTORE_PATH").isNullOrBlank())
+                signingConfigs.getByName("debug") else signingConfigs.getByName("ci")
         }
     }
 

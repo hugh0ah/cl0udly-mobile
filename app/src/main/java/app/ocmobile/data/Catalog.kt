@@ -75,6 +75,10 @@ class Catalog(private val api: OpenCodeApi, private val prefs: Prefs, private va
     }
 }
 
+/** A session keeps the agent it was started with on the PC; never reset it to build. */
+internal fun resolvedAgent(sessionAgent: String?, selected: String): String =
+    sessionAgent?.takeIf { it.isNotBlank() } ?: selected
+
 /** Pure and testable: every visible agent is known, whatever its mode. */
 internal fun visibleAgents(list: List<AgentInfo>): List<AgentInfo> = list.filter { !it.hidden }
 
