@@ -1,5 +1,5 @@
-// cl0udly's working rules for OpenCode, loaded from the config's plugin folder.
-// Same file in cl0udly for desktop and on the phone; the apps write cl0udly-brain.json next to
+// OpenRemote's working rules for OpenCode, loaded from the config's plugin folder.
+// Same file in OpenRemote for desktop and on the phone; the apps write cl0udly-brain.json next to
 // the plugin folder and this file re-reads it on every request, so changes apply without a restart.
 //
 // What it does, after DeepSeek Harness's tool-result pruner, spill policy and repeat-tool guard:
@@ -98,7 +98,7 @@ async function rememberTool() {
   }
 }
 
-export const Cl0udlyBrain = async ({ client } = {}) => {
+export const OpenRemoteBrain = async ({ client } = {}) => {
   const calls = new Map() // sessionID -> Map(signature -> count)
   const tools = await rememberTool()
   return {
@@ -159,7 +159,7 @@ export const Cl0udlyBrain = async ({ client } = {}) => {
       seen.set(sig, n)
       if (seen.size > 400) seen.clear()
       if (n === 3 || n === 5 || n === 8)
-        note += `\n\n[cl0udly] This is call number ${n} of ${input.tool} with exactly these arguments. Look at the earlier results and change the approach, or finish with what you have.`
+        note += `\n\n[OpenRemote] This is call number ${n} of ${input.tool} with exactly these arguments. Look at the earlier results and change the approach, or finish with what you have.`
 
       // a long result: head and tail stay, the whole text goes to a file
       const limit = Number(s.pruneChars ?? 8000)

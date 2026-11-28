@@ -112,7 +112,7 @@ fun OcRoot() {
         }
     }
     val rt by Graph.runtime.state.collectAsState()
-    // where the finger last went down: cl0udly's windows open right there
+    // where the finger last went down: OpenRemote's windows open right there
     Box(Modifier.fillMaxSize().background(c.bg).then(Modifier.trackTouches())) {
         if (rt is RuntimeState.NotInstalled || rt is RuntimeState.Installing || rt is RuntimeState.InstallFailed) SetupScreen(rt)
         else { Shell(rt); app.ocmobile.ui.components.UpdateHost() }

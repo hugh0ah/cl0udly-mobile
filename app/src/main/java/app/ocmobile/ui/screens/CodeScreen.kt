@@ -82,7 +82,7 @@ fun CodeScreen(nav: Nav, onMenu: () -> Unit) {
         if (d.id == activeId || connecting != null) return
         connecting = d.id
         scope.launch {
-            val err = Graph.api.reachable(d.url, d.password)
+            val err = Graph.api.reachable(d.url, d.password, d.auth)
             connecting = null
             if (err == null) Graph.devices.select(d.id) else Graph.chats.toasts.tryEmit("${d.name}: $err")
         }
@@ -248,6 +248,7 @@ private fun AddDeviceSheet(onDismiss: () -> Unit) {
     var name by remember { mutableStateOf("") }
     var url by remember { mutableStateOf("") }
     var pass by remember { mutableStateOf("") }
+    var auth by remember { mutableStateOf("basic") }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     OcSheet(onDismiss, "Add device", skipHalf = false) {
@@ -281,7 +282,8 @@ private fun AddDeviceSheet(onDismiss: () -> Unit) {
             Txt("Or enter it by hand:", size = 14.sp, color = c.textDim, modifier = Modifier.padding(top = 6.dp))
             OcTextField(name, { name = it }, placeholder = "Name (e.g. Laptop)")
             OcTextField(url, { url = it }, placeholder = "Address, e.g. 192.168.0.5:4096")
-            OcTextField(pass, { pass = it }, placeholder = "Server password", password = true)
+            OcTextField(pass, { pass = it }, placeholder = "Server password or pairing token", password = true)
+            SmallButton(if (auth == "basic") "Auth: Basic (password or token)" else "Auth: Bearer token", { auth = if (auth == "basic") "bearer" else "basic" })
             error?.let { Txt(it, size = 15.sp, color = c.danger) }
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
                 if (busy) Spinner(28.dp) else SmallButton("Connect", {
@@ -290,8 +292,8 @@ private fun AddDeviceSheet(onDismiss: () -> Unit) {
                     val full = app.ocmobile.data.Devices.normalize(url)
                     scope.launch {
                         try {
-                            Graph.api.probe(full, pass)
-                            val d = Graph.devices.add(name, full, pass)
+                            Graph.api.probe(full, pass, auth)
+                            val d = Graph.devices.add(name, full, pass, auth)
                             Graph.devices.select(d.id)
                             onDismiss()
                         } catch (e: Exception) {
@@ -305,4 +307,4 @@ private fun AddDeviceSheet(onDismiss: () -> Unit) {
 }
 
 /** Command for the computer: starts OpenCode with a password and shows a QR code for the phone. */
-private const val QR_COMMAND = "curl -fsSL https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/tools/connect-qr.sh | sh"
+private const val QR_COMMAND = "curl -fsSL https://raw.githubusercontent.com/hugh0ah/cl0udly-mobile/main/tools/connect-qr.sh | sh"

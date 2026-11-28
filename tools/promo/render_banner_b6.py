@@ -142,7 +142,7 @@ def main(out):
     rim = min(top[x] for x in range(236 - 8, 236 + 8))
     mascot(img, mx, (rim + 3) * PX - mh, mw, look_up=0.05)
 
-    d.text((96, 150), "cl0udly", font=font("sans", 112), fill=TEXT)
+    d.text((96, 150), "OpenRemote", font=font("sans", 112), fill=TEXT)
     d.text((100, 292), "a new look, after dark", font=font("sansm", 34), fill=TEXT)
     d.text((100, 342), "Pixel clouds, floating menus, a calmer input.", font=font("sansm", 24), fill=DIM)
     d.text((100, 378), "And a pile of fixed bugs.", font=font("sansm", 24), fill=DIM)

@@ -42,7 +42,7 @@ object DrawerSections {
         Section("projects", "Projects", Ic.Folder, Route.Projects),
         Section("artifacts", "Artifacts", Ic.Puzzle, Route.Artifacts),
         Section("memory", "Memory", Ic.Sparkle, Route.Memory),
-        Section("mascot", "cl0udly", Ic.Cloud, Route.Mascot),
+        Section("mascot", "OpenRemote", Ic.Cloud, Route.Mascot),
         Section("skills", "Skills", Ic.Scroll, Route.Skills),
         Section("team", "Sub-agents", Ic.Users, Route.Team),
         Section("connectors", "Connectors", Ic.Puzzle, Route.Connectors),

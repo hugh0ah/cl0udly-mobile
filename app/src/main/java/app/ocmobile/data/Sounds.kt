@@ -10,7 +10,7 @@ import kotlin.math.sin
 
 /**
  * The app's own little sounds: soft sine notes made right here (no files), quiet and short, like a
- * glass being touched. The same notes play in cl0udly on the computer.
+ * glass being touched. The same notes play in OpenRemote on the computer.
  */
 object Sounds {
     enum class S { Send, Done, Error, Pop, Pet, Tap }

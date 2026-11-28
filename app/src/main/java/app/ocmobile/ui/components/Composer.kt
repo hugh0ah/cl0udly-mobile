@@ -171,8 +171,8 @@ fun ComposerHost(
     // in Messenger/Hairline/Cards/Notebook the send button is colored too; in ChatGPT/Kimi it's white, like the originals
     val readyCol = if (Oc.look.compact) null else sendCol
     var focused by remember { mutableStateOf(false) }
-    // cl0udly: a hairline that darkens a little while you type, no glow
-    // cl0udly: the keyboard going away (back, swipe) ends typing, so the input folds back into one line
+    // OpenRemote: a hairline that darkens a little while you type, no glow
+    // OpenRemote: the keyboard going away (back, swipe) ends typing, so the input folds back into one line
     if (look == "cloud") {
         val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
         val imeUp = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
@@ -186,7 +186,7 @@ fun ComposerHost(
 
     Column(modifier) {
     SlashMenu(state, nav)
-    // skills and commands in the text in the accent color (dim blue in cl0udly)
+    // skills and commands in the text in the accent color (dim blue in OpenRemote)
     val known by Graph.catalog.commands.collectAsState()
     val names = remember(known) { known.map { it.name }.toSet() }
     val skillColors = remember(names, c.accent) { SkillHighlight(names, c.accent) }
@@ -384,7 +384,7 @@ fun ComposerHost(
     }
 
     // message price before sending
-    // cl0udly shows it inside the input, so the input doesn't jump up when typing starts
+    // OpenRemote shows it inside the input, so the input doesn't jump up when typing starts
     if (!dict.active && look != "cloud") CostHint(sessionId?.let { Graph.chats.chat(it) }, state.text, state.attachments.size)
     }
 
@@ -678,7 +678,7 @@ fun ModelSheet(start: String = "main", onTeam: (() -> Unit)? = null, onDismiss: 
 }
 
 /**
- * cl0udly input: one line while idle; on focus (or with text) it grows into a card:
+ * OpenRemote input: one line while idle; on focus (or with text) it grows into a card:
  * the text on top and the buttons under it. The same four elements move, so the field keeps focus and the keyboard stays.
  */
 @Composable

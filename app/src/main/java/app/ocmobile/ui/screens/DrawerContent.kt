@@ -97,7 +97,7 @@ fun DrawerContent(nav: Nav, close: () -> Unit) {
             if (!loaded && recent.isEmpty() && pinned.isEmpty()) {
                 item { app.ocmobile.ui.components.Skeleton(Modifier.padding(horizontal = 24.dp, vertical = 14.dp), lines = 5, height = 18.dp) }
             } else if (cloudLook && prefs.drawerByDay) {
-                // cl0udly: recent chats by day
+                // OpenRemote: recent chats by day
                 dayGroups(recent).forEach { (label, list) ->
                     item(key = "h$label") { Txt(label, Modifier.padding(start = 24.dp, top = 14.dp, bottom = 6.dp), size = 13.sp, color = c.textDim) }
                     items(list, key = { "r" + it.id }) { SessionRow(it, statuses[it.id], nav, close) }
@@ -182,7 +182,7 @@ private fun DrawerHeader(go: (Route) -> Unit) {
             Avatar(44.dp) { go(Route.Profile) }
             Spacer(Modifier.width(14.dp))
             Txt(Graph.prefs.userName.ifBlank { "OpenCode" }, Modifier.weight(1f), size = 19.sp, weight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1)
-            // cl0udly: settings at the top, new chat at the bottom by the search
+            // OpenRemote: settings at the top, new chat at the bottom by the search
             if (Oc.look.id == "cloud") app.ocmobile.ui.components.KimiCircleBtn(Ic.Sliders, { go(Route.Settings) }, size = 48.dp)
             else app.ocmobile.ui.components.KimiCircleBtn(Ic.Edit, { go(Route.Home) }, size = 48.dp)
         }
@@ -238,7 +238,7 @@ private fun SessionRow(s: Session, status: String?, nav: Nav, close: () -> Unit)
             }
             Spacer(Modifier.width(14.dp))
         } else if (Oc.look.id == "cloud" && Graph.prefs.drawerChatIcons) {
-            // cl0udly: icon by chat type
+            // OpenRemote: icon by chat type
             Ico(
                 when (app.ocmobile.data.ChatKind.of(s)) {
                     app.ocmobile.data.ChatKind.Code -> Ic.Code

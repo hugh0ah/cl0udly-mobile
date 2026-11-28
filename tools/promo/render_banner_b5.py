@@ -1,5 +1,5 @@
 """Telegram banner for desktop 0.0.1 beta-1 + mobile 0.0.2 beta-1, 1280x720: the same paper and
-handwritten "cl0udly" as beta-4, and what's new: the mascot itself, big,
+handwritten "OpenRemote" as beta-4, and what's new: the mascot itself, big,
 coming up from the bottom edge and looking up at a few of its pixel reactions in the same ink.
 
     python3 render_banner_b5.py <out.png>

@@ -2,7 +2,7 @@
 5 hours	5 часов
 7 days	7 дней
 About	О приложении
-About cl0udly	О cl0udly
+About OpenRemote	О OpenRemote
 Access	Доступ
 Account	Аккаунт
 Achievement unlocked:	Достижение получено:
@@ -80,7 +80,7 @@ Charging	Зарядка
 Charging and low battery	Зарядка и низкий заряд
 Chat	Чат
 Chats	Чаты
-Chat with cl0udly and play ping-pong	Поболтать с cl0udly и сыграть в пинг-понг
+Chat with OpenRemote and play ping-pong	Поболтать с OpenRemote и сыграть в пинг-понг
 Checking for updates…	Проверяю обновления…
 Classic	Классика
 Clear all memory	Стереть всю память
@@ -218,7 +218,7 @@ Interrupted	Прервано
 Interrupted: 	Прервано: 
 I promise I'm not a ghost.	Честно, я не привидение.
 I see dead code.	Я вижу мёртвый код.
-It's a-me, cl0udly.	Это я, cl0udly.
+It's a-me, OpenRemote.	Это я, OpenRemote.
 It's dangerous to code alone.	Кодить в одиночку опасно.
 It's just a refactor.	Это всего лишь рефакторинг.
 It's not a bug, it's a weather event.	Это не баг, это погодное явление.
@@ -293,7 +293,7 @@ Narrow	Узко
 Neutral grey, like the desktop app on this PC	Нейтральный серый, как приложение на этом ПК
 New	Новый
 New chat	Новый чат
-New games with the cloud in Settings → cl0udly	Новые игры с облачком в Настройки → cl0udly
+New games with the cloud in Settings → OpenRemote	Новые игры с облачком в Настройки → OpenRemote
 New line	Новая строка
 New task	Новая задача
 Next	Далее
@@ -343,7 +343,7 @@ Open in default browser	Открыть в браузере по умолчани
 Open links in built-in browser	Открывать ссылки во встроенном браузере
 Open links in the built-in browser	Открывать ссылки во встроенном браузере
 Opens Changes when a session edits files.	Открывает «Изменения», когда сессия правит файлы.
-Opens cl0udly when you log in.	Открывает cl0udly при входе в систему.
+Opens OpenRemote when you log in.	Открывает OpenRemote при входе в систему.
 Open the folder	Открыть папку
 Outfit	Наряд
 Outfits	Наряды
@@ -495,7 +495,7 @@ Text size	Размер текста
 That's nice.	Приятно.
 That tickles!	Щекотно!
 The agent runs in a Linux container (Ubuntu via proot) right on your device — no computer needed. 	Агент работает в Linux-контейнере (Ubuntu через proot) прямо на устройстве — компьютер не нужен. 
-The assistant is cl0udly	Ассистент — cl0udly
+The assistant is OpenRemote	Ассистент — OpenRemote
 The cloud is fine.	С облачком всё в порядке.
 The cloud is just someone else's phone.	Облако — это просто чужой телефон.
 The floor is lava.	Пол — это лава.
@@ -560,8 +560,8 @@ What are we building today?	Что строим сегодня?
 What are we making?	Что делаем?
 What it remembers	Что помнит
 What shall we write today?	Что напишем сегодня?
-What should cl0udly call you?	Как cl0udly к вам обращаться?
-What should cl0udly know about you?	Что cl0udly стоит знать о вас?
+What should OpenRemote call you?	Как OpenRemote к вам обращаться?
+What should OpenRemote know about you?	Что OpenRemote стоит знать о вас?
 What's new	Что нового
 What's the case?	Что случилось?
 What's the plan?	Какой план?
@@ -589,7 +589,7 @@ Yes, delete all notes	Да, удалить все заметки
 You	Вы
 You came to visit!	Ты пришёл в гости!
 You found me! Faster now.	Нашёл! Теперь быстрее.
-Your cl0udly	Ваш cl0udly
+Your OpenRemote	Ваш OpenRemote
 your computer	ваш компьютер
 You're up to date	У вас последняя версия
 Your name	Ваше имя
@@ -608,7 +608,7 @@ Nothing has happened in this chat yet.	В этом чате пока ничег�
 Attached files	Прикреплены файлы
 Thinking	Думает
 now	сейчас
-Talk with cl0udly	Поговорить с cl0udly
+Talk with OpenRemote	Поговорить с OpenRemote
 Listening…	Слушаю…
 Thinking…	Думаю…
 Tap to interrupt	Нажми, чтобы перебить
@@ -623,7 +623,7 @@ Go back to the previous version	Вернуть прошлую версию
 Go back	Вернуть
 No previous version yet	Прошлой версии пока нет
 the models did not load	модели не загрузились
-the cl0udly plugin did not load	плагин cl0udly не загрузился
+the OpenRemote plugin did not load	плагин OpenRemote не загрузился
 no opencode binary in the archive	в архиве нет opencode
 it did not start	она не запустилась
 Remember this?	Запомнить это?

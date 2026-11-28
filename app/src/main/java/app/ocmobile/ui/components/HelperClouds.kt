@@ -209,7 +209,7 @@ private fun HelperCloud(sessionId: String, r: HelperRun, variant: Int) {
 }
 
 /**
- * A helper is a small cl0udly: the mascot itself (same drawing, same shape), only smaller.
+ * A helper is a small OpenRemote: the mascot itself (same drawing, same shape), only smaller.
  * The state shows in the eyes, as with the big one: glancing while it works, wide open while it
  * waits for your OK, "^" when done, "x" when it failed. The body stays still.
  * Each helper has its own color (by its model, [key]) and its own rhythm, so several side by side differ;
@@ -404,7 +404,7 @@ private fun short(label: String): String {
     return if (t.length <= 20) t else t.take(19).trimEnd() + "…"
 }
 
-/** Helper body colors: soft and flat, each with its darker step; the main cl0udly stays white. */
+/** Helper body colors: soft and flat, each with its darker step; the main OpenRemote stays white. */
 private val HELPER_TINTS = listOf(
     Color(0xFFA9C8FF) to Color(0xFF7F9FD6),
     Color(0xFFA8E6C8) to Color(0xFF79B898),

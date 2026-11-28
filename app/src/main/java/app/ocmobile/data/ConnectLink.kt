@@ -18,7 +18,7 @@ import kotlinx.serialization.json.JsonPrimitive
  *  - the official v2 QR payload: `{"code":"…","urls":["http://192.168.1.5:4096", "https://…opentunnel.xyz"]}`
  *  - the official one-time link: `http(s)://host/auth/connect/<code>`
  *  - `opencodepair://remote?u=<url>&port=<port>&p=<token>&code=<code>&n=<name>`
- *  - the legacy cl0udly link: `cl0udly://connect?n=…&u=…&p=…`
+ *  - the legacy OpenRemote link: `cl0udly://connect?n=…&u=…&p=…`
  *
  * A code is exchanged for a 30-day token at `/auth/connect/<code>` before the
  * device is saved; the token then works as the Basic-auth password.
@@ -32,6 +32,7 @@ object ConnectLink {
         val code: String? = null,
         val urls: List<String> = emptyList(),
         val session: String? = null,
+        val auth: String = "basic",
     )
 
     /** Waits for confirmation in the dialog (Root). */
@@ -100,6 +101,7 @@ object ConnectLink {
             code = code,
             urls = urls,
             session = param("session", "s"),
+            auth = param("auth")?.takeIf { it.equals("bearer", true) }?.let { "bearer" } ?: "basic",
         )
     }
 
@@ -144,10 +146,12 @@ object ConnectLink {
     /** Redeems the code (if any), adds (or updates) the device and makes it active. */
     suspend fun accept(o: Offer): Device {
         var password = o.password
+        // A one-time code is redeemed at GET /auth/connect/<code> (Accept: application/json).
+        // v2.4.2 returns a token used as the Basic password; a Bearer device keeps the token as-is.
         o.code?.let { password = Graph.api.redeemPairingCode(o.url, it) }
-        Graph.api.probe(o.url, password)
+        Graph.api.probe(o.url, password, o.auth)
         Graph.devices.list.value.filter { it.url == o.url }.forEach { Graph.devices.remove(it.id) }
-        val d = Graph.devices.add(o.name, o.url, password)
+        val d = Graph.devices.add(o.name, o.url, password, o.auth)
         Graph.devices.select(d.id)
         return d
     }

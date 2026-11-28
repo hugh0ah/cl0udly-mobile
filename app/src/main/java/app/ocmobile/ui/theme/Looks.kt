@@ -107,11 +107,11 @@ object Looks {
         compact = true,
     )
 
-    // cl0udly: the Kimi frame, a pixel cloud instead of the ball, a strip of pixel clouds on top.
+    // OpenRemote: the Kimi frame, a pixel cloud instead of the ball, a strip of pixel clouds on top.
     // The sky of a photo of dark clouds at night (cold blue-black) under neutral grey text, frames and
     // icons; the clouds' warm stone color is kept for the clouds alone.
     val cloud = Look(
-        "cloud", "cl0udly", "Night sky, pixel clouds, a little cloud mascot",
+        "cloud", "OpenRemote", "Night sky, pixel clouds, a little cloud mascot",
         pal(true, 0xFF04070C, 0xFF111317, 0xFF1B1C1F, 0xFFE6E8EB, 0xFF8B9199, 0xFF24272C, 0xFFC9CFD8, 0xFFC9CFD8, 0xFF1B1C20, 0xFF080B10, 0xFF1E2228),
         pal(false, 0xFFF7F8FA, 0xFFEEF0F3, 0xFFE4E7EB, 0xFF15171A, 0xFF5F656D, 0xFFDDE1E6, 0xFF3E4652, 0xFF3E4652, 0xFFE9ECF0, 0xFFEEF0F3, 0xFFDCE3EC),
         compact = true,
@@ -125,7 +125,7 @@ object Looks {
 val String.kimiLike: Boolean get() = this == "kimi" || this == "cloud"
 
 /**
- * Background of a regular screen (settings, menu, lists): dim clouds for cl0udly, the background color for the rest.
+ * Background of a regular screen (settings, menu, lists): dim clouds for OpenRemote, the background color for the rest.
  * [variant] is the screen name: each has its own cloud layout.
  */
 @androidx.compose.runtime.Composable
@@ -142,7 +142,7 @@ fun androidx.compose.ui.Modifier.screenBackdrop(variant: String): androidx.compo
 @androidx.compose.runtime.Composable
 fun androidx.compose.ui.Modifier.lookBackdrop(home: Boolean = false): androidx.compose.ui.Modifier {
     val c = Oc.c
-    // cl0udly: on home and in chat the clouds are only at the top, the input area stays clean
+    // OpenRemote: on home and in chat the clouds are only at the top, the input area stays clean
     if (Oc.look.id == "cloud") return with(app.ocmobile.ui.components.CloudBackdrop) { backdrop(c.bg, c.isDark, if (home) "home" else "chat", topOnly = true) }
     if (Oc.look.id != "notebook") return this.background(c.bg)
     return this.background(c.bg).drawBehind {

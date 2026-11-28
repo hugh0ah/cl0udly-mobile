@@ -100,7 +100,7 @@ fun UpdateHost() {
             )
             Spacer(Modifier.height(6.dp))
             Txt(
-                if (r != null) "v${Updater.current}  →  ${r.name.removePrefix("v").let { "v$it" }}" else "v${Updater.current} is the newest version on GitHub.",
+                if (r != null) "v${Updater.current}  →  v${r.version}" else "v${Updater.current} is the newest version on GitHub.",
                 size = 15.sp, color = c.textDim,
             )
             if (r != null && r.notes.isNotBlank() && st !is State.Failed) {
@@ -126,7 +126,7 @@ fun UpdateHost() {
                 is State.Installing -> Txt("Opening the installer…", size = 14.sp, color = c.textDim)
                 is State.Available, is State.Failed -> if (r == null) Pill("Try again", { Updater.check() }, Modifier.fillMaxWidth())
                     else if (!allowed) {
-                        Txt("Android asks once to let OpenCode install updates.", size = 14.sp, color = c.textDim, lineHeight = 20.sp)
+                        Txt("Android asks once to let OpenRemote install updates.", size = 14.sp, color = c.textDim, lineHeight = 20.sp)
                         Spacer(Modifier.height(12.dp))
                         Pill("Allow installs", { Updater.openInstallPermission(ctx) }, Modifier.fillMaxWidth())
                     } else Pill(if (s is State.Failed) "Try again" else "Install", { Updater.install(ctx, r) }, Modifier.fillMaxWidth())
@@ -154,7 +154,7 @@ private fun UpdateBar(r: app.ocmobile.data.Updater.Release, onOpen: () -> Unit) 
         ) {
             Box(Modifier.size(7.dp).clip(CircleShape).background(c.accent))
             Spacer(Modifier.width(10.dp))
-            Txt("${r.name.removePrefix("v").let { "v$it" }} is out", size = 14.sp)
+            Txt("v${r.version} is out", size = 14.sp)
             Spacer(Modifier.width(10.dp))
             Txt("Update", size = 14.sp, color = c.accent, weight = FontWeight.Medium)
         }
@@ -196,6 +196,11 @@ private fun WhatsNewHost() {
 /** What each version brought, said simply. The newest goes on top; add a line per feature when it lands. */
 object WhatsNew {
     val notes: Map<String, List<String>> = mapOf(
+        "2.4.2" to listOf(
+            "OpenRemote: the OpenCode v2 API, live replies and official QR pairing",
+            "Scan an opencodepair://remote or opentunnel.xyz link to connect with no manual setup",
+            "Updates now come from the project's own GitHub Releases",
+        ),
         "0.0.2 beta-2" to listOf(
             "New look: a night sky with pixel clouds, and a new launch screen",
             "Menus and windows open right where you tap, as floating cards",

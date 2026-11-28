@@ -42,7 +42,7 @@ import kotlin.math.sqrt
  * around it, and facts that share a rare word (or a [[link]]) joined across shelves. The layout is a
  * small force simulation: nodes push apart, links pull together, so it settles by itself and moves
  * when you drag a node. A fact saved since the last look rings once, so you see what's new.
- * The same file is used by cl0udly on the phone and on the computer.
+ * The same file is used by OpenRemote on the phone and on the computer.
  */
 
 class MemNode(val id: String, val label: String, val kind: Int, val file: File?) {

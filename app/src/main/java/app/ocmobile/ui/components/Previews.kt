@@ -19,7 +19,7 @@ import app.ocmobile.ui.theme.Ic
 import app.ocmobile.ui.theme.LocalOc
 import app.ocmobile.ui.theme.Looks
 
-/** The cl0udly look in one theme, for previews (prefs are made on the spot: there's no app in the preview). */
+/** The OpenRemote look in one theme, for previews (prefs are made on the spot: there's no app in the preview). */
 @Composable
 private fun CloudPreview(dark: Boolean, content: @Composable () -> Unit) {
     if (!Graph.isPrefsReady()) Graph.prefs = Prefs(LocalContext.current)

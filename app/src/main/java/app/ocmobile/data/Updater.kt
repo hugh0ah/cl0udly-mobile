@@ -30,14 +30,14 @@ import java.io.File
 import java.util.concurrent.TimeUnit
 
 /**
- * Updates from GitHub releases: every few hours it checks mistqkw/cl0udly-mobile,
+ * Updates from GitHub releases: every few hours it checks hugh0ah/cl0udly-mobile,
  * compares the version with the installed one, downloads the APK on "Install" and hands it to the system installer.
  */
 object Updater {
-    const val REPO = "mistqkw/cl0udly-mobile"
+    const val REPO = "hugh0ah/cl0udly-mobile"
     private const val EVERY_MS = 6 * 60 * 60 * 1000L
 
-    data class Release(val tag: String, val name: String, val notes: String, val apkUrl: String, val size: Long, val page: String)
+    data class Release(val tag: String, val name: String, val notes: String, val apkUrl: String, val size: Long, val page: String, val version: String)
 
     sealed interface State {
         data object Idle : State
@@ -69,7 +69,7 @@ object Updater {
             state.value = runCatching { withContext(Dispatchers.IO) { latest() } }.fold(
                 onSuccess = { r ->
                     Graph.prefs.updateCheckedAt = System.currentTimeMillis()
-                    if (r != null && compare(r.tag, current) > 0) State.Available(r) else State.UpToDate
+                    if (r != null && compare(r.version, current) > 0) State.Available(r) else State.UpToDate
                 },
                 onFailure = { State.Failed(it.message ?: "Could not reach GitHub") },
             )
@@ -78,7 +78,7 @@ object Updater {
 
     private fun latest(): Release? {
         val req = Request.Builder().url("https://api.github.com/repos/$REPO/releases?per_page=10")
-            .header("Accept", "application/vnd.github+json").header("User-Agent", "opencode-mobile").build()
+            .header("Accept", "application/vnd.github+json").header("User-Agent", "OpenRemote").build()
         val body = http.newCall(req).execute().use { r ->
             if (!r.isSuccessful) error("GitHub answered HTTP ${r.code}")
             r.body.string()
@@ -90,14 +90,24 @@ object Updater {
             if (android.os.Build.SUPPORTED_64_BIT_ABIS.isEmpty()) return@mapNotNull null
             val apk = (o["assets"] as? JsonArray)?.map { it.jsonObject }
                 ?.firstOrNull { val n = it.str("name"); n.endsWith(".apk") && !n.contains("-armv7") } ?: return@mapNotNull null
+            val tag = o.str("tag_name")
+            val name = o.str("name").ifBlank { tag }
             Release(
-                tag = o.str("tag_name"), name = o.str("name").ifBlank { o.str("tag_name") }, notes = o.str("body"),
+                tag = tag, name = name, notes = o.str("body"),
                 apkUrl = apk.str("browser_download_url"), size = apk["size"]?.jsonPrimitive?.long ?: 0, page = o.str("html_url"),
+                // CI publishes tag "latest" with a titled release; compare the version in the title.
+                version = versionOf(name, tag),
             )
         }.maxWithOrNull { a, b -> compare(a.tag, b.tag) }
     }
 
     private fun JsonObject.str(k: String) = this[k]?.jsonPrimitive?.content.orEmpty()
+
+    /** "OpenRemote 2.4.2" / "v2.4.2" → "2.4.2"; a release without a version keeps its tag. */
+    private fun versionOf(name: String, tag: String): String {
+        val pattern = Regex("""(\d+\.\d+(?:\.\d+)?)""")
+        return pattern.find(name)?.value ?: pattern.find(tag)?.value ?: tag
+    }
 
     /** "v0.0.1-beta-3" vs "0.0.1 beta-2": numbers first, then the stage (alpha < beta < rc < release) and its number. */
     fun compare(a: String, b: String): Int {

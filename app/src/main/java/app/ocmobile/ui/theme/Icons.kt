@@ -18,7 +18,7 @@ fun iconLabel(v: ImageVector): String? = when (v.name) {
 }
 
 /**
- * cl0udly's icons, 24×24: a rounded line, and every closed shape (a folder, a page, a bubble, a dial)
+ * OpenRemote's icons, 24×24: a rounded line, and every closed shape (a folder, a page, a bubble, a dial)
  * carries a soft fill of the same color behind it. Two tones of one tint, so they read as ours and not
  * as a stock outline set, and still take any color through tint.
  */

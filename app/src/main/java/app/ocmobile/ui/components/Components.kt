@@ -161,7 +161,7 @@ fun TopBar(
     right: @Composable RowScope.() -> Unit = {},
     serif: Boolean = false,
 ) {
-    // cl0udly: the bar sits on a dark strip of sky with a pixel edge
+    // OpenRemote: the bar sits on a dark strip of sky with a pixel edge
     Box(Modifier.fillMaxWidth().statusBarsPadding().height(64.dp).padding(horizontal = 8.dp)) {
         Box(Modifier.align(Alignment.CenterStart)) { androidx.compose.runtime.CompositionLocalProvider(LocalInTopBar provides true) { left?.invoke() } }
         if (title != null) when (Oc.look.id) {
@@ -547,7 +547,7 @@ fun Monogram(id: String, name: String, size: Dp = 36.dp) {
 @Composable
 fun EmptyState(icon: ImageVector, title: String, text: String, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        // cl0udly: the little cloud instead of a big icon
+        // OpenRemote: the little cloud instead of a big icon
         if (Oc.look.id == "cloud") MiniCloudIcon(72.dp) else Ico(icon, tint = Oc.c.textDim, size = 72.dp)
         Spacer(Modifier.height(24.dp))
         Txt(title, size = 22.sp, color = Oc.c.textDim, align = TextAlign.Center)

@@ -33,12 +33,12 @@ import java.util.concurrent.TimeUnit
 
 /**
  * One account on the phone and the computer: when the phone is on the same network as a paired
- * computer (Remote devices, QR from cl0udly for desktop), chats and memory go both ways.
+ * computer (Remote devices, QR from OpenRemote for desktop), chats and memory go both ways.
  *
  * Chats travel as `opencode export` JSON and come in with `opencode import`, which adds the
  * messages the other side lacks (so a chat continued on both sides ends up with both halves).
  * What changed is told by each chat's `updated` time against the last sync (the ledger); the
- * computer side is cl0udly's SyncServer on the server port + 1. Memory: our shelves go there,
+ * computer side is OpenRemote's SyncServer on the server port + 1. Memory: our shelves go there,
  * get merged, and the merged ones come back. Plain chats only: a project folder exists on one side.
  */
 object Sync {

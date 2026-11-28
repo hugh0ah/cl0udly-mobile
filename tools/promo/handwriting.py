@@ -1,4 +1,4 @@
-"""Handwritten "cl0udly" in ballpoint ink on paper, drawn stroke by stroke.
+"""Handwritten "OpenRemote" in ballpoint ink on paper, drawn stroke by stroke.
 
 The letters are hand-made pen paths (not a font): plain lowercase print, slightly slanted,
 with a little wobble so it looks written, but every letter stays easy to read.
@@ -61,7 +61,7 @@ def _catmull(pts, per=24):
 class Word:
     """A written word laid out at a size; `render(progress)` gives the ink so far as an RGBA image."""
 
-    def __init__(self, text="cl0udly", unit=150, seed=5, pen=0.062, ss=2):
+    def __init__(self, text="OpenRemote", unit=150, seed=5, pen=0.062, ss=2):
         self.unit, self.ss = unit, ss
         strokes = []                       # (polyline in px, joined)
         x = 0.0

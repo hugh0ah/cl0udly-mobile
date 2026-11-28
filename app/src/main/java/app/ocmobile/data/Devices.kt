@@ -5,9 +5,9 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 
-/** A remote OpenCode server (for example a computer): an address like http://192.168.0.5:4096 and a password. */
+/** A remote OpenCode server: address plus credential. `auth` is "basic" (password or pairing token) or "bearer". */
 @Serializable
-data class Device(val id: String, val name: String, val url: String, val password: String)
+data class Device(val id: String, val name: String, val url: String, val password: String, val auth: String = "basic")
 
 /**
  * Remote control: the app can work not only with the local server in proot
@@ -29,8 +29,8 @@ class Devices(private val prefs: Prefs) {
     fun active(): Device? = list.value.firstOrNull { it.id == activeId.value }
     val isRemote get() = active() != null
 
-    fun add(name: String, url: String, password: String): Device {
-        val d = Device(java.util.UUID.randomUUID().toString().take(8), name.trim().ifBlank { host(url) }, normalize(url), password)
+    fun add(name: String, url: String, password: String, auth: String = "basic"): Device {
+        val d = Device(java.util.UUID.randomUUID().toString().take(8), name.trim().ifBlank { host(url) }, normalize(url), password, auth)
         save(list.value + d)
         return d
     }

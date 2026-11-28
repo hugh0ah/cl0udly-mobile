@@ -2,6 +2,7 @@ package app.ocmobile
 
 import app.ocmobile.api.OcJson
 import app.ocmobile.api.Session
+import app.ocmobile.data.Updater
 import app.ocmobile.api.obj
 import app.ocmobile.api.str
 import kotlinx.serialization.json.JsonObject
@@ -31,6 +32,12 @@ class V2ProtocolTest {
         val raw = """{"location":{"directory":"/tmp/project"},"data":[{"id":"ses_1","location":{"directory":"/tmp/project"}}],"cursor":{"previous":null,"next":null}}"""
         val o = OcJson.parseToJsonElement(raw) as JsonObject
         assertEquals("ses_1", (o["data"] as? kotlinx.serialization.json.JsonArray)?.get(0)?.let { (it as JsonObject).str("id") })
+    }
+
+    @Test fun updateVersionCompare() {
+        assertTrue(Updater.compare("2.4.2", "2.4.1") > 0)
+        assertEquals(0, Updater.compare("2.4.2", "2.4.2"))
+        assertTrue(Updater.compare("2.4.2", "0.0.2 beta-2") > 0)
     }
 
     @Test fun officialPairingQrPayload() {

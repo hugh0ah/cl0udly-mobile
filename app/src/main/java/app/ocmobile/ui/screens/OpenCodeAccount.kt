@@ -90,7 +90,7 @@ private val KEY_RE = Regex("sk-[A-Za-z0-9_-]{20,}")
 /*
  * Connecting an OpenCode account: one API key works for both Zen (pay as you go) and Go (subscription).
  * Instead of a bare console page: a choice of method, a built-in console the app drives by itself
- * (after sign-in it opens API Keys, creates an "OpenCode mobile" key and takes it), and a "Done" screen.
+ * (after sign-in it opens API Keys, creates an "OpenRemote" key and takes it), and a "Done" screen.
  */
 
 private const val INJECT = """
@@ -133,7 +133,7 @@ private const val INJECT = """
     var input = Array.prototype.slice.call(document.querySelectorAll('input[type=text],input:not([type])')).filter(function(e){ return e.offsetParent !== null && !e.value; })[0];
     if (input && tries.confirm < 3) {
       var setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-      setter.call(input, 'OpenCode mobile'); input.dispatchEvent(new Event('input', { bubbles: true }));
+      setter.call(input, 'OpenRemote'); input.dispatchEvent(new Event('input', { bubbles: true }));
       var ok = byText(/^(create|save|confirm|add)( key)?$/i);
       if (ok) { tries.confirm++; setTimeout(function(){ ok.click(); }, 300); }
       return;

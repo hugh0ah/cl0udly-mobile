@@ -48,11 +48,19 @@ class OpenCodeApi(private val prefs: Prefs) {
     /** SSE client: the server sends a heartbeat every 10 s, so 30 s of silence means a dropped connection and we reconnect. */
     val streamHttp: OkHttpClient = http.newBuilder().readTimeout(30, TimeUnit.SECONDS).pingInterval(20, TimeUnit.SECONDS).build()
 
+    /**
+     * v2.4.2 accepts Basic auth (`opencode:<password-or-pairing-token>`). A device can also be
+     * configured with a Bearer token for servers that use it; both go through this single place,
+     * so REST and the SSE stream always carry the same credential.
+     */
+    private fun authHeader(password: String, auth: String?): String =
+        if (auth == "bearer") "Bearer $password" else Credentials.basic("opencode", password)
+
     fun request(path: String, query: Map<String, String?> = emptyMap()): Request.Builder {
         val url = (baseUrl + path).toHttpUrl().newBuilder().apply {
             query.forEach { (k, v) -> if (v != null) addQueryParameter(k, v) }
         }.build()
-        return Request.Builder().url(url).header("Authorization", Credentials.basic("opencode", password))
+        return Request.Builder().url(url).header("Authorization", authHeader(password, Graph.devices.active()?.auth))
     }
 
     private suspend fun Call.await(): Response = suspendCancellableCoroutine { c ->
@@ -112,11 +120,11 @@ class OpenCodeApi(private val prefs: Prefs) {
      * `/api/info` is the real readiness route and reports the version; `/api/session`
      * is the fallback for servers that don't expose it. Both use Basic auth.
      */
-    private suspend fun probeText(url: String, password: String, timeout: Boolean = false): Pair<Int, String> {
+    private suspend fun probeText(url: String, password: String, timeout: Boolean = false, auth: String? = null): Pair<Int, String> {
         val root = url.trimEnd('/')
         val client = if (timeout) healthHttp.newBuilder().connectTimeout(4, TimeUnit.SECONDS).readTimeout(4, TimeUnit.SECONDS).build() else http
         suspend fun get(path: String): Pair<Int, String> {
-            val req = Request.Builder().url(root + path).header("Authorization", Credentials.basic("opencode", password)).build()
+            val req = Request.Builder().url(root + path).header("Authorization", authHeader(password, auth)).build()
             return client.newCall(req).await().use { r ->
                 r.code to withContext(Dispatchers.IO) { r.body.string() }
             }
@@ -136,14 +144,14 @@ class OpenCodeApi(private val prefs: Prefs) {
 
     /** Readiness for the local server: returns the version, throws when it is not answering. */
     suspend fun healthVersionOrThrow(): String? {
-        val (code, text) = probeText(baseUrl, password, timeout = true)
+        val (code, text) = probeText(baseUrl, password, timeout = true, auth = Graph.devices.active()?.auth)
         if (code != 200) throw ApiException(code, "health $code")
         return versionOf(code, text)
     }
 
     /** Checks another server before switching to it: null means fine, otherwise the reason. */
-    suspend fun reachable(url: String, password: String): String? = try {
-        val (code, _) = probeText(url, password, timeout = true)
+    suspend fun reachable(url: String, password: String, auth: String? = null): String? = try {
+        val (code, _) = probeText(url, password, timeout = true, auth = auth)
         when (code) {
             401 -> "Wrong password"
             200 -> null
@@ -152,13 +160,13 @@ class OpenCodeApi(private val prefs: Prefs) {
     } catch (e: Exception) { "Not reachable — is it on, on the same network, and is `opencode serve` running?" }
 
     suspend fun healthVersion(): String? = try {
-        val (code, text) = probeText(baseUrl, password)
+        val (code, text) = probeText(baseUrl, password, auth = Graph.devices.active()?.auth)
         versionOf(code, text)
     } catch (_: Exception) { null }
 
     /** Checks a remote server's address and password before saving; returns the version or throws. */
-    suspend fun probe(url: String, password: String): String {
-        val (code, text) = probeText(url, password)
+    suspend fun probe(url: String, password: String, auth: String? = null): String {
+        val (code, text) = probeText(url, password, auth = auth)
         if (code == 401) throw ApiException(401, "Wrong password")
         if (code != 200) throw ApiException(code, "Server answered $code")
         return versionOf(code, text) ?: "unknown"

@@ -84,7 +84,7 @@ fun MascotRoom(nav: Nav) {
     val statuses by Graph.chats.statuses.collectAsState()
     val busyId = statuses.entries.firstOrNull { it.value == "busy" || it.value == "retry" }?.key
     Column(Modifier.fillMaxSize().screenBackdrop("MascotRoom")) {
-        TopBar(GAMES.firstOrNull { it.first == game }?.second ?: "cl0udly", left = { IconBtn(Ic.Back, { if (game != null) game = null else nav.pop() }) })
+        TopBar(GAMES.firstOrNull { it.first == game }?.second ?: "OpenRemote", left = { IconBtn(Ic.Back, { if (game != null) game = null else nav.pop() }) })
         if (busyId != null) Row(
             Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(14.dp)).border(1.dp, c.border, Oc.round(14.dp))
                 .tap(scale = 0.98f) { nav.openChat(busyId) }.padding(horizontal = 14.dp, vertical = 10.dp),
@@ -142,7 +142,7 @@ private fun Room(onPlay: (String) -> Unit) {
         // a voice conversation with the cloud, then the games, two in a row
         Column(verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.width(310.dp).clip(Oc.round(18.dp)).background(c.accent).tap(scale = 0.96f) { onPlay("talk") }.padding(vertical = 13.dp), contentAlignment = Alignment.Center) {
-                Txt("Talk with cl0udly", size = 15.sp, color = c.bg, weight = FontWeight.Medium)
+                Txt("Talk with OpenRemote", size = 15.sp, color = c.bg, weight = FontWeight.Medium)
             }
             GAMES.chunked(2).forEach { pair ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

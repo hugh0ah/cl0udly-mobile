@@ -119,7 +119,7 @@ private fun levelColor(f: Float, normal: Color) = when {
 private fun Ring(target: Float, color: Color, modifier: Modifier, stroke: Dp, square: Boolean = false) {
     val track = Oc.c.text.copy(alpha = 0.12f)
     val fa = androidx.compose.animation.core.animateFloatAsState(target, androidx.compose.animation.core.tween(400), label = "ring")
-    // cl0udly: a dot where the ring starts, so an empty ring still reads as a meter and not a blank circle
+    // OpenRemote: a dot where the ring starts, so an empty ring still reads as a meter and not a blank circle
     val startDot = Oc.look.id == "cloud"
     Canvas(modifier) {
         val f = fa.value
@@ -160,7 +160,7 @@ private fun resets(w: UsageWindow): String {
 @Composable
 private fun partColor(key: String): Color {
     val c = Oc.c
-    // cl0udly: every slice its own hue and brightness, so neighbors differ even without color vision
+    // OpenRemote: every slice its own hue and brightness, so neighbors differ even without color vision
     if (Oc.look.id == "cloud") return when (key) {
         "prompt" -> c.textDim
         "tools" -> if (c.isDark) Color(0xFF4F7CC2) else Color(0xFF5B8BD6)

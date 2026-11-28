@@ -3,7 +3,7 @@
 # Starts `opencode serve` on the local network, mints a one-time code with
 # POST /api/pair and prints the QR the app scans (or an opencodepair://remote link).
 #
-#   curl -fsSL https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/tools/connect-qr.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/hugh0ah/cl0udly-mobile/main/tools/connect-qr.sh | sh
 #   PORT=4500 NAME=Laptop sh connect-qr.sh
 #
 # Requires OpenCode v2.0.25+ on PATH (e.g. /usr/bin/opencode). No 1.x download.
@@ -71,7 +71,7 @@ else
   echo "(Install 'qrencode' to see a QR code here.)"
 fi
 echo
-echo "  cl0udly → Remote devices → Add device → Scan QR code"
+echo "  OpenRemote → Remote devices → Add device → Scan QR code"
 echo "  Or paste this link: $LINK"
 echo "  Pairing code: $CODE (5 minutes, one use)"
 echo "  Server: $URL — password $PASS"

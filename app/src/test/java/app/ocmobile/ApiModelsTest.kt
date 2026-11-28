@@ -17,7 +17,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.zip.GZIPOutputStream
 
-/** Models parse real OpenCode 1.19.4 responses captured from a live server. */
+/** Models parse legacy OpenCode v1 responses captured from a live server. */
 class ApiModelsTest {
     private fun res(n: String) = javaClass.getResource("/fx/$n")!!.readText()
 

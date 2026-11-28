@@ -43,13 +43,16 @@ jobs:
       - name: Build release APK (signed with the runner's generic debug key)
         run: ./gradlew --no-daemon :app:assembleRelease
 
+      - name: Name the release APK
+        run: cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/openremote-release.apk
+
       - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
-          name: cl0udly-apk
+          name: OpenRemote-apk
           path: |
             app/build/outputs/apk/debug/app-debug.apk
-            app/build/outputs/apk/release/app-release.apk
+            app/build/outputs/apk/release/openremote-release.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -57,8 +60,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: latest
-          files: app/build/outputs/apk/release/app-release.apk
+          name: OpenRemote 2.4.2
+          files: app/build/outputs/apk/release/openremote-release.apk
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
