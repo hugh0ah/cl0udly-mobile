@@ -24,14 +24,14 @@ jobs:
           java-version: "21"
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install SDK packages
         run: |
-          yes | sdkmanager --licenses > /dev/null
-          sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "platform-tools"
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          SDKMGR="$(find "$SDK/cmdline-tools" -type f -name sdkmanager | head -1)"
+          test -n "$SDKMGR" || { echo "sdkmanager not found under $SDK/cmdline-tools"; exit 1; }
+          yes | "$SDKMGR" --licenses > /dev/null
+          "$SDKMGR" "platforms;android-37.0" "build-tools;37.0.0"
           # The project uses compileSdk 37; the published package id is 37.0.
-          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           ln -sfn "$SDK/platforms/android-37.0" "$SDK/platforms/android-37"
 
       - name: Set up Gradle
