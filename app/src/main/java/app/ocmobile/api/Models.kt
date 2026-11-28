@@ -244,6 +244,15 @@ fun parseQuestion(o: JsonObject) = QuestionReq(
 )
 
 /**
+ * OpenCode v2.4.2 appends a temporary context line to the stored user message. It is not
+ * something the user typed, so it must never appear in the right-aligned user bubble or
+ * in comparisons against the optimistic local message.
+ */
+internal val NOW_SUFFIX = Regex("""\nNow:[^\n]*\z""")
+
+fun cleanUserText(s: String): String = s.replace(NOW_SUFFIX, "").trimEnd()
+
+/**
  * OpenCode v1 returned `{info, parts}` objects; v2.4.2 returns FLAT messages:
  * `{id,type,time,text}` for the user and `{id,type:"assistant",content:[{type,text}],tokens,...}`
  * for the assistant (plus `type:"idle"` markers that are not messages). Both are accepted.
@@ -279,7 +288,8 @@ fun parseMessages(el: JsonElement): List<MessageWithParts> =
                 finish = o.str("finish"),
             )
             val parts = ArrayList<Part>()
-            o.str("text")?.let { text ->
+            o.str("text")?.let { raw ->
+                val text = if (type == "user") cleanUserText(raw) else raw
                 parts += Part(JsonObject(mapOf(
                     "id" to JsonPrimitive("$id:text"), "messageID" to JsonPrimitive(id),
                     "type" to JsonPrimitive("text"), "text" to JsonPrimitive(text),

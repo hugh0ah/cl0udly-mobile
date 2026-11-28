@@ -5,7 +5,9 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.ocmobile.api.MessageInfo
+import app.ocmobile.api.MessageWithParts
 import app.ocmobile.api.OcJson
+import app.ocmobile.api.cleanUserText
 import app.ocmobile.api.OpenCodeApi
 import app.ocmobile.api.TimeInfo
 import app.ocmobile.api.Part
@@ -15,6 +17,15 @@ import app.ocmobile.api.str
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
+
+/** The optimistic bubble and the server's copy are the same message once the injected Now: line is removed. */
+internal fun matchesOptimisticUser(localText: String, serverTexts: List<String>): Boolean =
+    serverTexts.any { cleanUserText(it) == cleanUserText(localText) }
+
+/** Only an assistant message created after this turn's user message can finish the turn. */
+internal fun assistantAfter(history: List<MessageWithParts>, since: Long): MessageWithParts? =
+    history.filter { !it.info.isUser && it.info.time.created > since }
+        .lastOrNull { m -> m.parts.any { it.type == "text" && it.text.isNotBlank() } }
 
 /** The 1.2 s poll ends Working only with assistant content AND a finished turn (SSE or message). */
 internal fun shouldEndWorking(hasAssistantText: Boolean, turnComplete: Boolean, turnEnded: Boolean = false): Boolean =
@@ -75,10 +86,17 @@ class Chat(val id: String, private val api: OpenCodeApi) {
     var working by mutableStateOf(false)
     /** Set by the terminal SSE event; the poll also accepts the message's completed timestamp. */
     var turnEnded by mutableStateOf(false)
+    /** Timestamp of the user message that started this turn (old assistant replies don't count). */
+    var pendingUserAt by mutableStateOf(0L)
     /** Tool calls seen in this turn, shown as a collapsible block while they arrive. */
     val tools = mutableStateListOf<String>()
 
-    fun beginLive() { working = true; turnEnded = false; tools.clear() }
+    fun beginLive() {
+        working = true
+        turnEnded = false
+        pendingUserAt = System.currentTimeMillis()
+        tools.clear()
+    }
 
     /** Shows a sent message right away, before the server confirms it. */
     /** Our message shown at once, before the server has it; with its pictures, so text and images arrive together. */
@@ -130,12 +148,29 @@ class Chat(val id: String, private val api: OpenCodeApi) {
      */
     suspend fun syncLive(): LiveSync {
         val list = api.messages(id, directory, 200)
-        var hasText = false
-        var complete = false
         var changed = false
+        // The server stores the user text with an injected "\nNow: …" suffix: compare cleaned text
+        // and drop the optimistic bubble instead of showing the same message twice.
+        val serverUserTexts = list.filter { it.info.isUser }.flatMap { m ->
+            m.parts.filter { it.type == "text" }.map { it.text }
+        }
+        val duplicates = messages.filter { m ->
+            m.id.startsWith("zzzz-local-") && matchesOptimisticUser(
+                m.parts.filter { it.type == "text" }.joinToString("\n") { it.text }, serverUserTexts,
+            )
+        }
+        if (duplicates.isNotEmpty()) {
+            val ids = duplicates.map { it.id }.toSet()
+            messages.removeAll { it.id in ids }
+            changed = true
+        }
+        // Prefer the server clock of this turn's user message (phone and PC clocks may differ).
+        val since = list.filter { it.info.isUser }.maxOfOrNull { it.info.time.created }
+            ?.takeIf { it > 0 } ?: pendingUserAt
+        val reply = assistantAfter(list, since)
+        val hasText = reply != null
+        val complete = reply?.info?.time?.completed != null
         for (m in list) {
-            if (!m.info.isUser && m.parts.any { it.type == "text" && it.text.isNotBlank() }) hasText = true
-            if (!m.info.isUser && m.info.time.completed != null) complete = true
             val existing = find(m.info.id)
             if (existing == null) {
                 val cm = ChatMessage(m.info.id, m.info)
@@ -167,8 +202,10 @@ class Chat(val id: String, private val api: OpenCodeApi) {
                 if (fresh.any { it.info.id == m.id }) return@filter false
                 if (m.id in streaming) return@filter true
                 m.id.startsWith("zzzz-local-") && fresh.none { f ->
-                    f.info.isUser && f.parts.firstOrNull()?.text == m.parts.firstOrNull()?.text &&
-                        f.info.time.created >= m.info.time.created - 5000
+                    f.info.isUser && matchesOptimisticUser(
+                        m.parts.filter { p -> p.type == "text" }.joinToString("\n") { it.text },
+                        f.parts.filter { p -> p.type == "text" }.map { it.text },
+                    ) && f.info.time.created >= m.info.time.created - 5000
                 }
             }
             messages.clear()

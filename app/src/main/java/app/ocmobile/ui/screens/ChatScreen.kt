@@ -252,21 +252,21 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             Column(Modifier.fillMaxWidth().background(c.bg).statusBarsPadding()) {
-                Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().height(68.dp).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (incognito) IconBtn(Ic.Close, { nav.pop() }) else app.ocmobile.ui.components.MenuBtn(onMenu)
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Txt(session?.displayTitle ?: "New chat", size = 17.sp, weight = FontWeight.SemiBold, maxLines = 1)
-                        Txt(session?.directory?.substringAfterLast('/')?.takeIf { it.isNotBlank() } ?: "this phone", size = 12.sp, color = c.textDim, maxLines = 1)
-                    }
-                    Box(Modifier.size(8.dp).clip(CircleShape).background(if (connected) c.ok else c.textDim))
-                    Spacer(Modifier.width(10.dp))
-                    Box(Modifier.clip(Oc.pill).background(c.surfaceHigh).clickable { state.showModel = true }.padding(horizontal = 12.dp, vertical = 8.dp)) { Txt("Model", size = 13.sp) }
                     Spacer(Modifier.width(8.dp))
-                    Box(Modifier.clip(Oc.pill).background(c.surfaceHigh).clickable { state.showModel = true; state.showAgent = true }.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                        Txt(Graph.prefs.agent.replaceFirstChar { it.uppercase() }.ifBlank { "Mode" }, size = 13.sp)
+                    Column(Modifier.weight(1f).padding(end = 4.dp)) {
+                        Txt(session?.displayTitle ?: "New chat", size = 16.sp, weight = FontWeight.SemiBold, maxLines = 2)
+                        Txt(session?.directory?.substringAfterLast('/')?.takeIf { it.isNotBlank() } ?: "this phone", size = 11.sp, color = c.textDim, maxLines = 2)
                     }
-                    Spacer(Modifier.width(8.dp))
+                    Box(Modifier.size(6.dp).clip(CircleShape).background(if (connected) c.ok else c.textDim))
+                    Spacer(Modifier.width(6.dp))
+                    Box(Modifier.clip(Oc.pill).background(c.surfaceHigh).clickable { state.showModel = true }.padding(horizontal = 8.dp, vertical = 6.dp)) { Txt("Model", size = 12.sp) }
+                    Spacer(Modifier.width(4.dp))
+                    Box(Modifier.clip(Oc.pill).background(c.surfaceHigh).clickable { state.showModel = true; state.showAgent = true }.padding(horizontal = 8.dp, vertical = 6.dp)) {
+                        Txt(Graph.prefs.agent.replaceFirstChar { it.uppercase() }.ifBlank { "Mode" }, size = 12.sp, maxLines = 1)
+                    }
+                    Spacer(Modifier.width(4.dp))
                     app.ocmobile.ui.components.UsageRing(chat, nav)
                     if (!incognito) Box {
                         IconBtn(Ic.More, { menu = true })

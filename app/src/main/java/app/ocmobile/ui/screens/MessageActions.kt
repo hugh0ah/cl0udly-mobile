@@ -34,7 +34,9 @@ import app.ocmobile.ui.components.Txt
 import app.ocmobile.ui.theme.Ic
 import app.ocmobile.ui.theme.Oc
 
-fun userText(m: ChatMessage) = m.parts.filter { it.type == "text" && it.raw.str("synthetic") != "true" }.joinToString("\n") { it.text }
+fun userText(m: ChatMessage) = app.ocmobile.api.cleanUserText(
+    m.parts.filter { it.type == "text" && it.raw.str("synthetic") != "true" }.joinToString("\n") { it.text }
+)
 fun assistantText(m: ChatMessage) = m.parts.filter { it.type == "text" }.joinToString("\n\n") { it.text }
 fun messageText(m: ChatMessage) = if (m.info.isUser) userText(m) else assistantText(m)
 
