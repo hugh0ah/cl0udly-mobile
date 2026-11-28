@@ -29,7 +29,8 @@ internal fun assistantAfter(history: List<MessageWithParts>, since: Long): Messa
 
 /** The 1.2 s poll ends Working only with assistant content AND a finished turn (SSE or message). */
 internal fun shouldEndWorking(hasAssistantText: Boolean, turnComplete: Boolean, turnEnded: Boolean = false): Boolean =
-    hasAssistantText && (turnComplete || turnEnded)
+    // An abort/error ends the turn with no assistant content at all.
+    turnEnded || (hasAssistantText && turnComplete)
 
 data class LiveSync(val hasText: Boolean = false, val complete: Boolean = false, val changed: Boolean = false)
 

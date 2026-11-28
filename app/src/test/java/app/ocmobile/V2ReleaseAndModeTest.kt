@@ -37,6 +37,7 @@ class V2ReleaseAndModeTest {
         assertFalse(working.working)
         assertTrue(working.ended)
         assertTrue("SSE end also closes Working with content", shouldEndWorking(true, false, working.ended))
+        assertTrue("stop/abort closes Working even with no assistant text", shouldEndWorking(false, false, true))
     }
 
     @Test fun customAgentsFromPcConfigAreLoaded() {
